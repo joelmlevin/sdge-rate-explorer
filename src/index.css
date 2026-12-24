@@ -1,6 +1,14 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+/* The design is deliberately plain and dense at every size: square corners, black
+   rules, no gaps, regular-weight numbers. Sizes change with width (`sm:`). `pc:` is a
+   wide window used with a mouse, where buttons can be smaller than touch targets. */
+@custom-variant pc {
+  @media (width >= 40rem) and (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
 
 /* Custom styles for the app */
 body {

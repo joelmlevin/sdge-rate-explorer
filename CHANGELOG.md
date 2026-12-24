@@ -5,6 +5,24 @@ All notable changes to the SDG&E Rate Explorer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Missing styles**: `index.css` used Tailwind 3 directives with Tailwind 4, so spacing, rounded corners and most colors were never generated
+- **Week view**: numbers are black or white depending on the cell color (they were white on yellow); the legend matches the cell colors; weeks at the edges of the data keep seven aligned columns
+- **Navigation**: switching views stays on the period you were looking at; Alt+Left, Ctrl/Cmd+D and similar browser shortcuts are no longer intercepted
+- **Contract year switch**: a failed load now shows an error; choosing the current year closes the menu
+
+### Changed
+- **Look**: plain and dense at every size, with one toolbar, square corners, black rules and regular-weight numbers
+- **Phones and tablets**: all four views fit the screen without sideways scrolling, and tapping an hour shows the details that desktop shows on hover
+- **Year heatmap**: drawn on a canvas that fills the available width
+- **Speed**: rates are indexed by date, so the year view opens faster
+- Removed React Router (the app has a single page)
+
+### Added
+- Notes on the nine-year price guarantee and on community choice (CCA) customers
+
 ## [2.1.1] - 2026-01-19
 
 ### Changed

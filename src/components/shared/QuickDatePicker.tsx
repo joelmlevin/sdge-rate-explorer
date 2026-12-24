@@ -3,7 +3,7 @@
  * Allows users to quickly navigate to any date within the available data range
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { format, isValid } from 'date-fns';
 
 interface QuickDatePickerProps {
@@ -22,6 +22,15 @@ export default function QuickDatePicker({
   const [selectedMonth, setSelectedMonth] = useState(currentDate.getMonth() + 1);
   const [selectedDay, setSelectedDay] = useState(currentDate.getDate());
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOnEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [isOpen]);
 
   // Generate year options based on available range
   const yearOptions = availableRange
@@ -118,7 +127,7 @@ export default function QuickDatePicker({
       {/* Trigger button */}
       <button
         onClick={handleToggle}
-        className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+        className="shrink-0 whitespace-nowrap h-9 pc:h-7 px-2.5 text-[13px] border border-black bg-white text-black hover:bg-gray-100"
         title="Change date"
       >
         Change Date
@@ -139,7 +148,10 @@ export default function QuickDatePicker({
 
           {/* Modal content */}
           <div
-            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xl shadow-2xl border-2 border-gray-200 p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select date"
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border border-black p-5 sm:p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto"
             style={{
               zIndex: 1000000,
               width: 'calc(100% - 2rem)',
@@ -159,7 +171,7 @@ export default function QuickDatePicker({
                 <select
                   value={selectedYear}
                   onChange={(e) => handleYearChange(parseInt(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 border border-black focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   {yearOptions.map((year) => (
                     <option key={year} value={year}>
@@ -177,7 +189,7 @@ export default function QuickDatePicker({
                 <select
                   value={selectedMonth}
                   onChange={(e) => handleMonthChange(parseInt(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 border border-black focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   {monthOptions.map((month) => (
                     <option key={month.value} value={month.value}>
@@ -193,7 +205,7 @@ export default function QuickDatePicker({
                 <select
                   value={selectedDay}
                   onChange={(e) => setSelectedDay(parseInt(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 border border-black focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   {dayOptions.map((day) => (
                     <option key={day} value={day}>
@@ -212,7 +224,7 @@ export default function QuickDatePicker({
             )}
 
             {/* Preview */}
-            <div className="mb-6 p-3 bg-gray-50 rounded-lg">
+            <div className="mb-6 p-3 bg-gray-50">
               <p className="text-sm text-gray-600">Selected date:</p>
               <p className="text-lg font-semibold text-gray-900">
                 {format(new Date(selectedYear, selectedMonth - 1, selectedDay), 'MMMM d, yyyy')}
@@ -223,13 +235,13 @@ export default function QuickDatePicker({
             <div className="flex gap-3">
               <button
                 onClick={() => setIsOpen(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 border border-black text-gray-700 font-medium hover:bg-gray-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleApply}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                className="flex-1 px-4 py-2 bg-blue-600 text-white font-medium hover:bg-blue-700 transition-colors"
               >
                 Apply
               </button>

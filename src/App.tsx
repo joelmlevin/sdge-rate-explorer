@@ -1,8 +1,7 @@
 /**
- * Main App component with routing
+ * Main App component
  */
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useRateStore } from './store/useRateStore';
 import CalendarExplorerV2 from './components/calendar/CalendarExplorerV2';
@@ -40,15 +39,11 @@ function App() {
   }
 
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <div className="min-h-screen flex flex-col">
-        <Navigation />
-        <About />
-        <Routes>
-          <Route path="/" element={<CalendarExplorerV2 />} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+    <div className="min-h-screen flex flex-col">
+      <Navigation />
+      <About />
+      <CalendarExplorerV2 />
+    </div>
   );
 }
 

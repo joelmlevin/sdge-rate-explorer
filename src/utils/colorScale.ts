@@ -121,6 +121,20 @@ export function getColorForRate(
 }
 
 /**
+ * Pick black or white text for an `rgb(r, g, b)` background, whichever has the
+ * higher WCAG contrast ratio.
+ */
+export function getReadableTextColor(rgbColor: string): string {
+  const [r, g, b] = (rgbColor.match(/\d+/g) ?? ['0', '0', '0']).map((channel) => {
+    const c = Number(channel) / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Contrast with black is (L + 0.05) / 0.05; with white it is 1.05 / (L + 0.05).
+  return (luminance + 0.05) ** 2 > 0.05 * 1.05 ? '#000000' : '#FFFFFF';
+}
+
+/**
  * Generate legend colors for a given scheme
  */
 export function getLegendColors(

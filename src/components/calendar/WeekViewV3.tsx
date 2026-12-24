@@ -3,11 +3,12 @@
  * Ensures perfect column alignment between headers and data rows
  */
 
+import { Fragment, useState } from 'react';
 import { getWeekDays, getComponentRate } from '../../utils/calendarUtils';
 import { toCents } from '../../utils/rateUtils';
-import { getColorForRate } from '../../utils/colorScale';
+import { getColorForRate, getLegendColors, getReadableTextColor } from '../../utils/colorScale';
 import type { RateEntry, RateComponent } from '../../types';
-import { format, startOfWeek, endOfWeek } from 'date-fns';
+import { eachDayOfInterval, format, startOfWeek, endOfWeek } from 'date-fns';
 import { designs, type DesignVariant } from '../../styles/designs';
 
 interface WeekViewProps {
@@ -24,15 +25,30 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
   const weekStart = startOfWeek(date, { weekStartsOn: 0 });
   const weekEnd = endOfWeek(date, { weekStartsOn: 0 });
   const designSystem = designs[design];
+  const [tapped, setTapped] = useState<{ date: string; hour: number } | null>(null);
 
   if (weekDays.length === 0) {
     return (
-      <div className={`${designSystem.borders.radius} p-12 text-center shadow-sm`}
+      <div className={`${designSystem.borders.radius} p-12 text-center`}
            style={{ backgroundColor: designSystem.colors.surface, borderColor: designSystem.colors.border }}>
         <p style={{ color: designSystem.colors.text.tertiary }}>No data available for this week.</p>
       </div>
     );
   }
+
+  // Always seven columns: weeks at the edges of the data have days with no rates
+  const columns = eachDayOfInterval({ start: weekStart, end: weekEnd }).map(dateObj => {
+    const date = format(dateObj, 'yyyy-MM-dd');
+    return {
+      date,
+      dateObj,
+      isWeekend: dateObj.getDay() === 0 || dateObj.getDay() === 6,
+      hourlyRates: weekDays.find(d => d.date === date)?.hourlyRates ?? [],
+    };
+  });
+  // Touch screens have no hover, so the tapped hour's details go in a bar at the bottom
+  const tappedDay = columns.find(d => d.date === tapped?.date);
+  const tappedRate = tappedDay?.hourlyRates.find(h => h.hour === tapped?.hour);
 
   // Calculate global min/max for consistent coloring (based on selected component)
   const allRates = weekDays.flatMap(d => d.hourlyRates.map(h => getComponentRate(h, rateComponent)));
@@ -40,13 +56,13 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
   const maxRate = Math.max(...allRates);
 
   return (
-    <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm`}
+    <div className={`${designSystem.borders.radius} overflow-clip`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-8 py-6 border-b" style={{ borderColor: designSystem.colors.border }}>
-        <div className="flex items-center gap-3">
-          <h2 className="text-3xl font-bold" style={{ color: designSystem.colors.text.primary }}>
-            Week of {format(weekStart, 'MMM d')} - {format(weekEnd, 'MMM d, yyyy')}
+      <div className="px-4 py-2.5 sm:py-3 border-b" style={{ borderColor: designSystem.colors.border }}>
+        <div className="flex items-center justify-between sm:justify-start gap-3">
+          <h2 className="text-xl sm:text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
+            <span className="hidden sm:inline">Week of </span>{format(weekStart, 'MMM d')} - {format(weekEnd, 'MMM d, yyyy')}
           </h2>
           {datePickerComponent}
         </div>
@@ -54,18 +70,18 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
 
       {/* Grid container - 8 columns (1 for time + 7 for days) */}
       <div>
-        <div style={{ display: 'grid', gridTemplateColumns: '60px repeat(7, minmax(70px, 1fr))' }}>
+        <div className="grid grid-cols-[2.25rem_repeat(7,minmax(0,1fr))] sm:grid-cols-[60px_repeat(7,minmax(0,1fr))]">
 
           {/* Day headers row */}
-          <div style={{
+          <div className="sticky top-0 z-10" style={{
             backgroundColor: designSystem.colors.background,
             borderBottom: `1px solid ${designSystem.colors.border}`,
           }}></div>
 
-          {weekDays.map(day => (
+          {columns.map(day => (
             <div
               key={`header-${day.date}`}
-              className="text-center py-4 cursor-pointer hover:opacity-80 transition-opacity"
+              className="sticky top-0 z-10 text-center py-1 cursor-pointer"
               style={{
                 backgroundColor: day.isWeekend ? designSystem.colors.weekend.bg : designSystem.colors.background,
                 borderLeft: `1px solid ${designSystem.colors.borderLight}`,
@@ -74,44 +90,43 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
               }}
               onClick={() => onDayClick?.(day.dateObj)}
             >
-              <div className="font-bold text-base">{format(day.dateObj, 'EEE')}</div>
-              <div className="text-xs mt-1" style={{ color: designSystem.colors.text.secondary }}>
-                {format(day.dateObj, 'MMM d')}
+              <div className="text-sm sm:text-base leading-5 sm:leading-5">{format(day.dateObj, 'EEE')}</div>
+              <div className="text-sm sm:text-base leading-5 sm:leading-5 whitespace-nowrap" style={{ color: designSystem.colors.text.secondary }}>
+                <span className="hidden sm:inline">{format(day.dateObj, 'MMM ')}</span>{format(day.dateObj, 'd')}
               </div>
             </div>
           ))}
 
           {/* Hour rows */}
           {Array.from({ length: 24 }, (_, hour) => (
-            <>
+            <Fragment key={hour}>
               {/* Hour label */}
               <div
-                key={`hour-${hour}`}
-                className="flex items-center justify-center text-xs font-medium"
+                className="flex items-center justify-center h-7 sm:h-9 text-xs sm:text-base"
                 style={{
                   backgroundColor: designSystem.colors.background,
                   borderRight: `1px solid ${designSystem.colors.borderLight}`,
                   borderBottom: hour === 23 ? 'none' : `1px solid ${designSystem.colors.borderLight}`,
                   color: designSystem.colors.text.secondary,
-                  height: '36px',
                 }}
               >
-                {formatHour(hour)}
+                <span className="sm:hidden">{formatHourCompact(hour)}</span>
+                <span className="hidden sm:inline">{formatHour(hour)}</span>
               </div>
 
               {/* Day cells for this hour */}
-              {weekDays.map(day => {
+              {columns.map(day => {
                 const hourRate = day.hourlyRates.find(h => h.hour === hour);
 
                 if (!hourRate) {
                   return (
                     <div
                       key={`${day.date}-${hour}`}
+                      className="h-7 sm:h-9"
                       style={{
                         backgroundColor: designSystem.colors.background,
                         borderLeft: `1px solid ${designSystem.colors.borderLight}`,
                         borderBottom: hour === 23 ? 'none' : `1px solid ${designSystem.colors.borderLight}`,
-                        height: '36px',
                       }}
                     />
                   );
@@ -121,33 +136,26 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
                 const normalized = (componentRateVal - minRate) / (maxRate - minRate || 1);
                 const bgColor = getColorForRate(normalized, 'viridis');
 
-                // Calculate luminance to determine text color for readability
-                const getLuminance = (hex: string) => {
-                  const rgb = parseInt(hex.slice(1), 16);
-                  const r = (rgb >> 16) & 0xff;
-                  const g = (rgb >> 8) & 0xff;
-                  const b = (rgb >> 0) & 0xff;
-                  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-                };
-                const textColor = getLuminance(bgColor) > 0.5 ? '#000000' : '#FFFFFF';
+                const textColor = getReadableTextColor(bgColor);
+                const isTapped = tapped?.date === day.date && tapped.hour === hour;
 
                 return (
                   <div
                     key={`${day.date}-${hour}`}
-                    className="flex items-center justify-center text-sm font-bold cursor-pointer hover:ring-2 hover:ring-inset hover:ring-blue-500 transition-all group relative"
+                    className={`flex items-center justify-center h-7 sm:h-9 text-sm max-[359px]:text-xs sm:text-base tabular-nums cursor-pointer hover:ring-2 hover:ring-inset hover:ring-blue-500 group relative ${isTapped ? 'pointer-coarse:ring-3 pointer-coarse:ring-inset pointer-coarse:ring-gray-900' : ''}`}
+                    onClick={() => setTapped({ date: day.date, hour })}
                     style={{
                       backgroundColor: bgColor,
                       borderLeft: `1px solid ${designSystem.colors.borderLight}`,
                       borderBottom: hour === 23 ? 'none' : `1px solid ${designSystem.colors.borderLight}`,
-                      height: '36px',
                       color: textColor,
                     }}
                   >
-                    <span>{toCents(componentRateVal).toFixed(1)}¢</span>
+                    <span>{toCents(componentRateVal).toFixed(1)}<span className="hidden sm:inline">¢</span></span>
 
                     {/* Hover tooltip - with opaque white background for readability */}
                     <div className="absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                      <div className="text-xs whitespace-nowrap shadow-2xl" style={{ backgroundColor: 'rgba(255, 255, 255, 0.98)', borderRadius: '12px', padding: '8px 11px', border: '1px solid rgba(0, 0, 0, 0.1)' }}>
+                      <div className="text-xs whitespace-nowrap" style={{ backgroundColor: '#FFFFFF', padding: '8px 11px', border: '1px solid #000000' }}>
                         <div className="font-bold mb-1" style={{ color: '#000000' }}>
                           {format(day.dateObj, 'EEE, MMM d')} at {formatHour(hour)}
                         </div>
@@ -162,26 +170,52 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
                   </div>
                 );
               })}
-            </>
+            </Fragment>
           ))}
         </div>
       </div>
 
+      {/* Details of the tapped hour (touch screens) */}
+      <div className="hidden pointer-coarse:flex sticky bottom-0 z-10 items-center justify-between gap-3 min-h-14 px-4 py-2 border-t border-black text-sm" aria-live="polite"
+           style={{ backgroundColor: designSystem.colors.surface, color: designSystem.colors.text.secondary }}>
+        {tappedDay && tappedRate ? (
+          <>
+            <div className="tabular-nums">
+              <div>
+                <span className="font-bold" style={{ color: designSystem.colors.text.primary }}>
+                  {toCents(getComponentRate(tappedRate, rateComponent)).toFixed(2)}¢
+                </span>
+                {' '}{format(tappedDay.dateObj, 'EEE, MMM d')}, {formatHour(tappedRate.hour)}
+              </div>
+              <div className="text-xs">
+                Gen {toCents(tappedRate.generationRate).toFixed(2)}¢ + Del {toCents(tappedRate.deliveryRate).toFixed(2)}¢
+              </div>
+            </div>
+            <button type="button" onClick={() => onDayClick?.(tappedDay.dateObj)}
+                    className="shrink-0 min-h-11 pl-3 text-[#0000ee] underline">
+              Open day
+            </button>
+          </>
+        ) : (
+          <span>Tap an hour for details, or a day name to open that day.</span>
+        )}
+      </div>
+
       {/* Legend */}
-      <div className="px-8 py-4 border-t flex items-center justify-between text-sm"
+      <div className="px-4 py-1.5 sm:py-1 border-t flex items-center justify-between text-sm sm:text-base"
            style={{
              borderColor: designSystem.colors.border,
              backgroundColor: designSystem.colors.background,
              color: designSystem.colors.text.secondary,
            }}>
-        <div className="font-semibold">
-          Low: {toCents(minRate).toFixed(2)}¢/kWh
+        <div>
+          <span className="hidden sm:inline">Low: </span>{toCents(minRate).toFixed(2)}¢<span className="hidden sm:inline">/kWh</span>
         </div>
-        <div className="flex-1 mx-6 h-4 rounded-full" style={{
-          background: `linear-gradient(to right, ${getColorForRate(0, 'viridis')}, ${getColorForRate(1, 'viridis')})`
+        <div className="flex-1 mx-3 sm:mx-6 h-2.5" style={{
+          background: `linear-gradient(to right, ${getLegendColors(9).join(', ')})`
         }}></div>
-        <div className="font-semibold">
-          High: {toCents(maxRate).toFixed(2)}¢/kWh
+        <div>
+          <span className="hidden sm:inline">High: </span>{toCents(maxRate).toFixed(2)}¢/kWh
         </div>
         {rateComponent !== 'total' && (
           <div className="ml-4 text-xs px-2 py-1 rounded" style={{ backgroundColor: designSystem.colors.background, color: designSystem.colors.text.secondary }}>
@@ -198,4 +232,8 @@ function formatHour(hour: number): string {
   if (hour === 12) return '12 PM';
   if (hour < 12) return `${hour} AM`;
   return `${hour - 12} PM`;
+}
+
+function formatHourCompact(hour: number): string {
+  return `${hour % 12 || 12}${hour < 12 ? 'a' : 'p'}`;
 }
