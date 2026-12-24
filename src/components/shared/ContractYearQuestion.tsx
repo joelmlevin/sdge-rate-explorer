@@ -22,8 +22,7 @@ export default function ContractYearQuestion({ onChoose }: ContractYearQuestionP
       <section aria-labelledby="contract-year-question" className="px-4 py-4 max-w-4xl">
         <h2 id="contract-year-question" className="text-xl font-bold tracking-tight">Choose your contract year</h2>
         <p className="mt-1 text-base">
-          This is usually the year your solar application was submitted to SDG&E, even if your system was
-          turned on the next year.
+          Usually the year your solar application was submitted to SDG&E, even if your system was turned on later.
         </p>
         <div className="mt-3 flex">
           {AVAILABLE_CONTRACT_YEARS.map((year) => (
@@ -38,14 +37,14 @@ export default function ContractYearQuestion({ onChoose }: ContractYearQuestionP
           ))}
         </div>
         <p className="mt-3 text-base">
-          Not sure, or bought a home with solar? Look for your legacy pricing year on your SDG&E solar bill.
+          Not sure? Look for your legacy pricing year on your SDG&E solar bill.
         </p>
         <p className="mt-3 text-sm">
-          If you applied before April 15, 2023, you are probably on net metering, which does not use these prices.
+          Applied before April 15, 2023? You are probably on net metering, which does not use these prices.
           {new Date().getFullYear() >= nextYear && ` Prices for ${nextYear} applications are not here yet.`}
         </p>
         <p className="mt-1 text-sm">
-          This browser will remember your choice. Bookmark the page afterwards as a backup.
+          Your choice is remembered on this device. To be safe, bookmark the next page.
         </p>
       </section>
       <Footer />
