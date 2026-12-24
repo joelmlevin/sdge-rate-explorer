@@ -17,7 +17,7 @@ export default function Footer() {
             export prices
           </a>
           . If San Diego Community Power or Clean Energy Alliance supplies your electricity, your generation credit
-          is SDG&E's generation rate plus a small adder (0.75¢ and 1¢/kWh, as of September 2026).
+          is based on SDG&E's generation rate. Some customers also get a small adder; check your provider's tariff.
         </p>
         <div className="flex flex-wrap items-center justify-center text-sm sm:text-base text-gray-600">
           <a
