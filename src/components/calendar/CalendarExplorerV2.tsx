@@ -296,11 +296,6 @@ export default function CalendarExplorerV2() {
             year={selectedYear}
             onMonthClick={handleMonthClick}
             rateComponent={rateComponent}
-            onDateClick={(date) => {
-              setSelectedDate(parse(date, 'yyyy-MM-dd', new Date()));
-              setViewMode('week');
-            }}
-            design={design}
             datePickerComponent={datePicker}
           />
         )}

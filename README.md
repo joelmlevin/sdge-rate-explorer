@@ -9,9 +9,9 @@ Visualize San Diego Gas & Electric (SDG&E) solar **export (buyback) rates** by h
 ## Features
 
 - **Contract-year selector** (2023–2026 / NBT23–NBT26)
-- **Day / Week / Month / Year views** — color-coded hourly rates and a full-year heatmap
-- **Month-by-hour grid** — every rate of a year on one screen, for weekdays or weekends and holidays
-- **Contract-year comparison** — how two contract years differ by month and hour (bottom of the Year view)
+- **Day / Week / Month / Year views** — color-coded hourly rates
+- **Month-by-hour year grid** — every rate of a year on one screen, for weekdays or weekends and holidays
+- **Contract-year comparison** — how any two contract years differ by month and hour (link under the Year grid)
 - **Rate-component toggle** — Total, Generation, or Delivery (Total by default)
 - **Shareable links** — the page address remembers the contract year, view, date and rate component (e.g. `?view=month&date=2026-08-12`)
 - Best-hour highlighting, with details on hover (or on tap, on phones and tablets)

@@ -1,10 +1,11 @@
 /**
- * Contract Comparison - how the rates on screen differ from other contract years.
- * A secondary feature: it is a link until opened, and only then loads the other years.
+ * Contract Comparison - pick any two contract years and see how their rates differ,
+ * by month and hour, in the calendar year on screen.
+ * A secondary feature: it is a link until opened, and only then loads the rates it needs.
  */
 
-import { useEffect, useMemo, useState } from 'react';
-import type { RateEntry, RateComponent } from '../../types';
+import { useEffect, useState } from 'react';
+import type { RateComponent } from '../../types';
 import { AVAILABLE_CONTRACT_YEARS, type ContractYear } from '../../config/contractYears';
 import { loadSchedules } from '../../services/dataService';
 import { useRateStore } from '../../store/useRateStore';
@@ -12,27 +13,14 @@ import { designs } from '../../styles/designs';
 import type { AnchoredScale } from '../../utils/anchoredScale';
 import { getComponentRate } from '../../utils/calendarUtils';
 import { toCents } from '../../utils/rateUtils';
-import { DAY_KINDS, getYearSchedule, isSameSchedule, type YearSchedule } from '../../utils/schedule';
+import { isSameSchedule, type YearSchedule } from '../../utils/schedule';
 import MonthHourGrid from './MonthHourGrid';
 
 interface ContractComparisonProps {
-  rates: RateEntry[];
   year: number;
   rateComponent: RateComponent;
   onMonthClick?: (month: number) => void;
 }
-
-/** Contract years with the same prices in the calendar year on screen */
-interface Group {
-  contractYears: ContractYear[];
-  schedule: YearSchedule;
-}
-
-const PERIODS = [
-  { label: 'All hours', from: 0, to: 24 },
-  { label: '9 AM to 4 PM', from: 9, to: 16 },
-  { label: '4 PM to 9 PM', from: 16, to: 21 },
-];
 
 // Brown (lower) -> near-white (no difference) -> blue (higher), one color per anchor
 const DIFFERENCE_COLORS = [
@@ -51,13 +39,17 @@ const DIFFERENCE_SCALE: AnchoredScale = {
   label: (cents, i) => (i === 0 ? '≤−100' : i === 6 ? '≥100' : signed(cents, 0)),
 };
 
-const listFormat = new Intl.ListFormat('en');
-const list = (contractYears: ContractYear[]) => listFormat.format(contractYears.map(String));
-
 function signed(value: number, digits: number): string {
   const size = Math.abs(value).toFixed(digits);
   if (Number(size) === 0) return size;
   return `${value < 0 ? '−' : '+'}${size}`;
+}
+
+/** The contract year furthest from this one, as a starting point for the comparison */
+function furthestFrom(contractYear: ContractYear): ContractYear {
+  return AVAILABLE_CONTRACT_YEARS.reduce((best, other) => (
+    Math.abs(other - contractYear) > Math.abs(best - contractYear) ? other : best
+  ));
 }
 
 export default function ContractComparison(props: ContractComparisonProps) {
@@ -74,207 +66,109 @@ export default function ContractComparison(props: ContractComparisonProps) {
   );
 }
 
-function Comparison({ rates, year, rateComponent, onMonthClick }: ContractComparisonProps) {
-  const contractYear = useRateStore((state) => state.contractYear);
-  const { colors } = designs.minimal;
-  // null means that the contract year failed to load
-  const [loaded, setLoaded] = useState<Partial<Record<ContractYear, Map<number, YearSchedule> | null>>>({});
-  const [attempt, setAttempt] = useState(0);
-  const [chosen, setChosen] = useState<ContractYear | null>(null);
+type Loaded = Map<number, YearSchedule> | 'failed';
 
-  const others = AVAILABLE_CONTRACT_YEARS.filter((other) => other !== contractYear);
+function Comparison({ year, rateComponent, onMonthClick }: ContractComparisonProps) {
+  const { colors } = designs.minimal;
+  const currentContract = useRateStore((state) => state.contractYear);
+  // Until chosen here, the first follows the contract year at the top of the page
+  const [chosenFirst, setChosenFirst] = useState<ContractYear | null>(null);
+  const [chosenSecond, setChosenSecond] = useState<ContractYear | null>(null);
+  const first = chosenFirst ?? currentContract;
+  const second = chosenSecond && chosenSecond !== first ? chosenSecond : furthestFrom(first);
+
+  const [loaded, setLoaded] = useState<Partial<Record<ContractYear, Loaded>>>({});
+  const [attempt, setAttempt] = useState(0);
 
   // One file at a time, because each takes several megabytes while it is being read
   useEffect(() => {
     let isCurrent = true;
     (async () => {
-      for (const other of AVAILABLE_CONTRACT_YEARS) {
-        if (other === contractYear) continue;
-        const schedules = await loadSchedules(other).catch(() => null);
+      for (const contractYear of [first, second]) {
+        const result: Loaded = await loadSchedules(contractYear).catch(() => 'failed' as const);
         if (!isCurrent) return;
-        setLoaded((previous) => ({ ...previous, [other]: schedules }));
+        setLoaded((previous) => ({ ...previous, [contractYear]: result }));
       }
     })();
     return () => { isCurrent = false; };
-  }, [contractYear, attempt]);
+  }, [first, second, attempt]);
 
-  const current = useMemo(() => getYearSchedule(rates, year), [rates, year]);
-
-  if (!current) return null;
-  if (others.some((other) => loaded[other] === undefined)) {
-    return <p className="px-4 pb-3 text-sm" style={{ color: colors.text.secondary }}>Loading the other contract years…</p>;
-  }
-
-  const groups: Group[] = [{ contractYears: [contractYear], schedule: current }];
-  const uncovered: ContractYear[] = [];
-  for (const other of others) {
-    if (!loaded[other]) continue;
-    const schedule = loaded[other].get(year);
-    if (!schedule) {
-      uncovered.push(other);
-      continue;
-    }
-    const match = groups.find((group) => isSameSchedule(group.schedule, schedule));
-    if (match) match.contractYears.push(other);
-    else groups.push({ contractYears: [other], schedule });
-  }
-  const failed = others.filter((other) => loaded[other] === null);
-  const [own, ...different] = groups;
-  const compared = different.find((group) => chosen && group.contractYears.includes(chosen)) ?? different[0];
-
-  return (
-    <div>
-      <div className="px-4 pb-3 text-sm sm:text-base leading-snug" style={{ color: colors.text.primary }}>
-        {groups.filter((group) => group.contractYears.length > 1).map((group) => (
-          <p key={group.contractYears[0]}>
-            Contract years {list([...group.contractYears].sort())} have identical rates in {year}.
-          </p>
-        ))}
-        {uncovered.length > 0 && (
-          <p>
-            {uncovered.length > 1 ? `Contract years ${list(uncovered)} have` : `Contract year ${uncovered[0]} has`} no rates for {year}.
-          </p>
-        )}
-        {failed.length > 0 && (
-          <p>
-            Could not load {list(failed)}.{' '}
-            <button type="button" className="text-[#0000ee] underline cursor-pointer"
-                    onClick={() => {
-                      setLoaded((previous) => Object.fromEntries(Object.entries(previous).filter(([, schedules]) => schedules)));
-                      setAttempt(attempt + 1);
-                    }}>
-              Try again
-            </button>
-          </p>
-        )}
-        {!compared && failed.length === 0 && <p>There is no other set of rates to compare for {year}.</p>}
-
-        {different.length > 1 && (
-          <div className="mt-2 flex">
-            {different.map((group) => (
-              <button key={group.contractYears[0]} type="button" onClick={() => setChosen(group.contractYears[0])}
-                      aria-pressed={group === compared}
-                      className="h-11 pc:h-7 px-3 -ml-px first:ml-0 border border-black text-sm pc:text-[13px] cursor-pointer"
-                      style={{
-                        backgroundColor: group === compared ? colors.accent : colors.surface,
-                        color: group === compared ? '#FFFFFF' : colors.text.primary,
-                      }}>
-                {group.contractYears.join(' / ')}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {compared && (
-        <Difference own={own} other={compared} contractYear={contractYear} year={year}
-                    rateComponent={rateComponent} onMonthClick={onMonthClick} />
-      )}
-    </div>
+  const select = (label: string, value: ContractYear, other: ContractYear, onChange: (contractYear: ContractYear) => void) => (
+    <select value={value} aria-label={label}
+            onChange={(e) => onChange(Number(e.target.value) as ContractYear)}
+            className="h-10 sm:h-11 pc:h-7 px-1.5 sm:px-3 border border-black bg-white text-base sm:text-sm pc:text-[13px] cursor-pointer">
+      {AVAILABLE_CONTRACT_YEARS.map((contractYear) => (
+        <option key={contractYear} value={contractYear} disabled={contractYear === other}>
+          {contractYear}
+        </option>
+      ))}
+    </select>
   );
-}
 
-interface DifferenceProps {
-  own: Group;
-  other: Group;
-  contractYear: ContractYear;
-  year: number;
-  rateComponent: RateComponent;
-  onMonthClick?: (month: number) => void;
-}
+  const message = (text: string) => <p className="px-4 pb-3 text-sm sm:text-base">{text}</p>;
 
-function Difference({ own, other, contractYear, year, rateComponent, onMonthClick }: DifferenceProps) {
-  const { colors } = designs.minimal;
-  const otherName = other.contractYears.join('/');
-  const rateName = rateComponent === 'total' ? 'rate' : `${rateComponent} rate`;
-
-  // Every hour of the year that both have a rate for, in cents
-  const hours = DAY_KINDS.flatMap((dayKind) => own.schedule[dayKind].flatMap((ownHours, month) => (
-    ownHours.flatMap((rate, hour) => {
-      const otherRate = other.schedule[dayKind][month][hour];
-      return rate && otherRate ? [{
-        hour,
-        count: rate.hours,
-        own: toCents(getComponentRate(rate, rateComponent)),
-        other: toCents(getComponentRate(otherRate, rateComponent)),
-      }] : [];
-    })
-  )));
-  const countHours = (matches: (difference: number) => boolean) => (
-    hours.reduce((sum, h) => (matches(h.own - h.other) ? sum + h.count : sum), 0).toLocaleString('en-US')
-  );
-  // The published rates have four decimals of a dollar, so anything under 0.005¢ is zero
-  const higher = countHours((difference) => difference > 0.005);
-  const lower = countHours((difference) => difference < -0.005);
-
-  const averages = PERIODS.map(({ label, from, to }) => {
-    const inPeriod = hours.filter((h) => h.hour >= from && h.hour < to);
-    const total = inPeriod.reduce((sum, h) => sum + h.count, 0);
-    const average = (which: 'own' | 'other') => inPeriod.reduce((sum, h) => sum + h[which] * h.count, 0) / total;
-    return { label, own: average('own'), other: average('other') };
-  });
-
-  const cellClass = 'border border-black px-1.5 sm:px-3 py-1 font-normal text-right first:text-left';
-
-  return (
-    <>
-      <div className="px-4 pb-3 text-sm sm:text-base leading-snug" style={{ color: colors.text.primary }}>
-        <h3 className="mb-1 text-base sm:text-lg font-bold">
-          Contract year {contractYear} compared with {otherName}, for calendar year {year}
-        </h3>
-        <p>The {contractYear} {rateName} is higher in {higher} hours of the year and lower in {lower}.</p>
-
-        <table className="my-2 border-collapse max-[359px]:text-xs tabular-nums">
-          <thead>
-            <tr>
-              <th scope="col" className={cellClass}>Simple average, ¢/kWh</th>
-              <th scope="col" className={cellClass}>{contractYear}</th>
-              <th scope="col" className={cellClass}>{otherName}</th>
-              <th scope="col" className={cellClass}>Difference</th>
-            </tr>
-          </thead>
-          <tbody>
-            {averages.map((average) => (
-              <tr key={average.label}>
-                <th scope="row" className={`${cellClass} whitespace-nowrap`}>{average.label}</th>
-                <td className={cellClass}>{average.own.toFixed(1)}</td>
-                <td className={cellClass}>{average.other.toFixed(1)}</td>
-                <td className={cellClass}>{signed(average.own - average.other, 1)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <p className="max-w-3xl text-xs sm:text-sm" style={{ color: colors.text.secondary }}>
-          These averages count every hour equally, but no home exports equally at every hour.
-          They are not an estimate of what you would earn: that depends on when you export, and how much.
+  const result = () => {
+    const failed = [first, second].filter((contractYear) => loaded[contractYear] === 'failed');
+    if (failed.length > 0) {
+      return (
+        <p className="px-4 pb-3 text-sm sm:text-base">
+          Could not load {failed.join(' or ')}.{' '}
+          <button type="button" className="text-[#0000ee] underline cursor-pointer"
+                  onClick={() => { setLoaded({}); setAttempt(attempt + 1); }}>
+            Try again
+          </button>
         </p>
-      </div>
+      );
+    }
+    const firstYears = loaded[first];
+    const secondYears = loaded[second];
+    if (!(firstYears instanceof Map) || !(secondYears instanceof Map)) return message('Loading…');
 
-      <div className="border-t" style={{ borderColor: colors.border }}>
-        <MonthHourGrid
-          title={`Difference by month and hour (¢/kWh): ${contractYear} minus ${otherName}`}
-          scale={DIFFERENCE_SCALE}
-          legendEnds={[`${contractYear} is lower`, `${contractYear} is higher`]}
-          phoneNote={`${contractYear} minus ${otherName}, in whole cents per kWh.`}
-          onMonthClick={onMonthClick}
-          getCell={(dayKind, month, hour) => {
-            const rate = own.schedule[dayKind][month - 1][hour];
-            const otherRate = other.schedule[dayKind][month - 1][hour];
-            if (!rate || !otherRate) return null;
-            const ownCents = toCents(getComponentRate(rate, rateComponent));
-            const otherCents = toCents(getComponentRate(otherRate, rateComponent));
-            const difference = ownCents - otherCents;
-            return {
-              value: difference,
-              text: signed(difference, 1),
-              shortText: signed(difference, 0),
-              exact: `${signed(difference, 2)}¢`,
-              detail: `${contractYear}: ${ownCents.toFixed(2)}¢, ${otherName}: ${otherCents.toFixed(2)}¢`,
-            };
-          }}
-        />
+    const a = firstYears.get(year);
+    const b = secondYears.get(year);
+    if (!a || !b) {
+      return message(`Contract year ${[!a && first, !b && second].filter(Boolean).join(' and ')} has no rates for ${year}.`);
+    }
+
+    return (
+      <>
+        {isSameSchedule(a, b) && message(`These two contract years have identical rates in ${year}.`)}
+        <div className="border-t" style={{ borderColor: colors.border }}>
+          <MonthHourGrid
+            title={`${year} difference (¢/kWh): ${first} minus ${second}`}
+            scale={DIFFERENCE_SCALE}
+            legendEnds={[`${first} is lower`, `${first} is higher`]}
+            phoneNote={`${first} minus ${second}, in whole cents per kWh.`}
+            onMonthClick={onMonthClick}
+            getCell={(dayKind, month, hour) => {
+              const rateA = a[dayKind][month - 1][hour];
+              const rateB = b[dayKind][month - 1][hour];
+              if (!rateA || !rateB) return null;
+              const centsA = toCents(getComponentRate(rateA, rateComponent));
+              const centsB = toCents(getComponentRate(rateB, rateComponent));
+              const difference = centsA - centsB;
+              return {
+                value: difference,
+                text: signed(difference, 1),
+                shortText: signed(difference, 0),
+                exact: `${signed(difference, 2)}¢`,
+                detail: `${first}: ${centsA.toFixed(2)}¢, ${second}: ${centsB.toFixed(2)}¢`,
+              };
+            }}
+          />
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <div style={{ color: colors.text.primary }}>
+      <div className="px-4 pb-3 flex flex-wrap items-center gap-2 text-sm sm:text-base">
+        {select('First contract year', first, second, setChosenFirst)}
+        <span>minus</span>
+        {select('Second contract year', second, first, setChosenSecond)}
       </div>
-    </>
+      {result()}
+    </div>
   );
 }

@@ -13,19 +13,14 @@ import type { HourlyRate } from './calendarUtils';
 export const DAY_KINDS = ['weekday', 'weekend'] as const;
 export type DayKind = typeof DAY_KINDS[number];
 
-export interface ScheduleRate extends HourlyRate {
-  /** How many hours of the year have this price */
-  hours: number;
-}
-
 /** Look up as schedule[dayKind][month - 1][hour] */
-export type YearSchedule = Record<DayKind, (ScheduleRate | undefined)[][]>;
+export type YearSchedule = Record<DayKind, (HourlyRate | undefined)[][]>;
 
-function emptyMonths(): (ScheduleRate | undefined)[][] {
-  return Array.from({ length: 12 }, () => new Array<ScheduleRate | undefined>(24).fill(undefined));
+function emptyMonths(): (HourlyRate | undefined)[][] {
+  return Array.from({ length: 12 }, () => new Array<HourlyRate | undefined>(24).fill(undefined));
 }
 
-/** Count one hour towards the schedule of the year it falls in */
+/** Record one hour's price in the schedule of the year it falls in */
 export function addHour(
   schedules: Map<number, YearSchedule>,
   year: number, month: number, hour: number, dayKind: DayKind,
@@ -34,12 +29,10 @@ export function addHour(
   let schedule = schedules.get(year);
   if (!schedule) schedules.set(year, schedule = { weekday: emptyMonths(), weekend: emptyMonths() });
   const hours = schedule[dayKind][month - 1];
-  const known = hours[hour];
-  if (known) known.hours++;
-  else hours[hour] = { hour, generationRate, deliveryRate, totalRate: generationRate + deliveryRate, hours: 1 };
+  hours[hour] ??= { hour, generationRate, deliveryRate, totalRate: generationRate + deliveryRate };
 }
 
-/** Count one loaded rate towards the schedule of its year */
+/** Record one loaded rate in the schedule of its year */
 export function addRate(schedules: Map<number, YearSchedule>, r: RateEntry) {
   addHour(schedules, r.year, r.month, r.hour, r.dayType === 'weekday' ? 'weekday' : 'weekend',
           r.generationRate ?? 0, r.deliveryRate ?? 0);

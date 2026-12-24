@@ -22,7 +22,7 @@ const RATE_SCALE: AnchoredScale = {
   // Ends at a dollar: the highest prices, up to $4 in the 2023 and 2024 contracts, share a color
   anchors: [0, 2, 5, 10, 20, 40, 70, 100],
   ramp: (position) => getColorForRate(position, 'viridis'),
-  label: (cents) => (cents === 0 ? '0¢' : cents === 100 ? '100¢+' : `${cents}`),
+  label: (cents) => (cents === 0 ? '0¢' : cents === 100 ? '100+' : `${cents}`),
 };
 
 const TITLES: Record<RateComponent, string> = {
@@ -33,7 +33,7 @@ const TITLES: Record<RateComponent, string> = {
 
 export default function YearRateGrid({ rates, year, rateComponent, onMonthClick }: YearRateGridProps) {
   const schedule = useMemo(() => getYearSchedule(rates, year), [rates, year]);
-  if (!schedule) return null;
+  if (!schedule) return <p className="p-4 sm:p-12 text-center text-gray-500">No data available for {year}.</p>;
 
   return (
     <MonthHourGrid
