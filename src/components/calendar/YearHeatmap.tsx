@@ -80,7 +80,7 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
 
   if (dates.length === 0) {
     return (
-      <div className="p-4 sm:p-8 pc:px-4 pc:py-4">
+      <div className="p-4">
         <p style={{ color: designSystem.colors.text.tertiary }}>
           No data available for {year} heatmap
         </p>
@@ -115,8 +115,8 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
   const legendGradient = [0, 0.5, 1].map(colorAt).join(', ');
 
   return (
-    <div className="p-4 sm:p-8 pc:px-4 pc:py-4">
-      <h3 className="mb-3 sm:mb-4 text-lg sm:text-2xl pc:text-lg font-bold" style={{ color: designSystem.colors.text.primary }}>
+    <div className="p-4">
+      <h3 className="mb-3 text-lg font-bold" style={{ color: designSystem.colors.text.primary }}>
         Hourly Rate Heatmap
       </h3>
 
@@ -163,7 +163,7 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
 
         {/* Legend: a horizontal strip on phones, a vertical bar on wider screens */}
         <div className="sm:hidden pl-7 text-[11px] tabular-nums" style={{ color: designSystem.colors.text.secondary }}>
-          <div className="h-3 rounded-full" style={{ background: `linear-gradient(to right, ${legendGradient})` }} />
+          <div className="h-2.5" style={{ background: `linear-gradient(to right, ${legendGradient})` }} />
           <div className="mt-1 flex justify-between">
             {legend.map(({ position, label }) => <span key={position}>{label}</span>)}
           </div>
@@ -173,7 +173,7 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
             Rate (¢/kWh)
           </div>
           <div className="flex-1 flex gap-3">
-            <div className="w-5 rounded" style={{ background: `linear-gradient(to top, ${legendGradient})` }} />
+            <div className="w-5" style={{ background: `linear-gradient(to top, ${legendGradient})` }} />
             <div className="relative flex-1 text-[11px] tabular-nums" style={{ color: designSystem.colors.text.secondary }}>
               {legend.map(({ position, label }) => (
                 <span key={position} className="absolute translate-y-1/2" style={{ bottom: `${position * 100}%` }}>
@@ -186,8 +186,8 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
       </div>
 
       {/* Reading for the touched hour (touch screens have no hover) */}
-      <div className="hidden pointer-coarse:flex mt-4 items-center justify-between gap-3 min-h-14 rounded-lg px-4 py-2 text-sm" aria-live="polite"
-           style={{ backgroundColor: designSystem.colors.background, color: designSystem.colors.text.secondary }}>
+      <div className="hidden pointer-coarse:flex mt-4 items-center justify-between gap-3 min-h-14 border border-black px-4 py-2 text-sm" aria-live="polite"
+           style={{ color: designSystem.colors.text.secondary }}>
         {tapped && tappedRate !== undefined ? (
           <>
             <span className="tabular-nums">
@@ -197,7 +197,7 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
               {' '}{format(new Date(`${tapped.date}T00:00:00`), 'MMM d')}, {formatHour(tapped.hour)}
             </span>
             <button type="button" onClick={() => onDateClick?.(tapped.date)}
-                    className="shrink-0 min-h-11 px-3 font-medium text-blue-600">
+                    className="shrink-0 min-h-11 pl-3 text-[#0000ee] underline">
               Open week
             </button>
           </>

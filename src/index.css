@@ -1,9 +1,9 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
-/* Desktop: a wide window used with a mouse. The desktop design is deliberately plain
-   and dense (square corners, no gaps, regular-weight numbers), while phones and
-   tablets get larger, spaced-out touch targets. Use `pc:` for desktop-only styles. */
+/* The design is deliberately plain and dense at every size: square corners, black
+   rules, no gaps, regular-weight numbers. Sizes change with width (`sm:`). `pc:` is a
+   wide window used with a mouse, where buttons can be smaller than touch targets. */
 @custom-variant pc {
   @media (width >= 40rem) and (hover: hover) and (pointer: fine) {
     @slot;
