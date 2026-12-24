@@ -14,10 +14,8 @@ import Footer from '../shared/Footer';
 import { addDays, addMonths, addWeeks, addYears, endOfMonth, endOfWeek, endOfYear, format, isSameMonth, parse, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
 import { designs, type DesignVariant } from '../../styles/designs';
 import { getDateRange } from '../../services/dataService';
+import { readUrlState, writeUrlState, VIEW_MODES, type ViewMode } from '../../utils/urlState';
 import type { RateComponent } from '../../types';
-
-const VIEW_MODES = ['day', 'week', 'month', 'year'] as const;
-type ViewMode = typeof VIEW_MODES[number];
 
 /** SDG&E guarantees export prices for this many years from permission to operate */
 const GUARANTEE_YEARS = 9;
@@ -38,13 +36,22 @@ function dateInMonth(month: Date): Date {
 export default function CalendarExplorerV2() {
   const { allRates, isLoading, error, contractYear } = useRateStore();
 
-  const [viewMode, setViewMode] = useState<ViewMode>('week');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => readUrlState().viewMode);
   // The selected date is the only navigation state. The year and month are read
   // from it, so switching views can never land on a different period.
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(() => readUrlState().date);
   const selectedYear = selectedDate.getFullYear();
   const selectedMonth = selectedDate.getMonth() + 1;
-  const [rateComponent, setRateComponent] = useState<RateComponent>('total');
+  const [rateComponent, setRateComponent] = useState<RateComponent>(() => readUrlState().rateComponent);
+
+  // Holding an arrow key changes the date many times a second, so wait for a pause.
+  // contractYear only changes once its rates have loaded, so the address never names
+  // a contract year that failed to load.
+  useEffect(() => {
+    const timer = setTimeout(() => writeUrlState({ contractYear, viewMode, date: selectedDate, rateComponent }), 150);
+    return () => clearTimeout(timer);
+  }, [contractYear, viewMode, selectedDate, rateComponent]);
+
   const design: DesignVariant = 'minimal';
 
   const designSystem = designs[design];
