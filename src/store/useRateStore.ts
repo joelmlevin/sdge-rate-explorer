@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import type { RateEntry, RateFilters } from '../types';
 import { loadRates, filterRates } from '../services/dataService';
-import { readUrlState } from '../utils/urlState';
+import { pageHref, readPage, readUrlState, type Page } from '../utils/urlState';
 import { recallContractYear, rememberContractYear } from '../utils/rememberedYear';
 import type { ContractYear } from '../config/contractYears';
 
@@ -18,6 +18,7 @@ interface RateStore {
   error: string | null;
   /** Null until the visitor chooses one, if neither the address nor an earlier visit named it */
   contractYear: ContractYear | null;
+  page: Page;
 
   // Filter state
   filters: RateFilters;
@@ -27,6 +28,7 @@ interface RateStore {
   setFilters: (filters: Partial<RateFilters>) => void;
   resetFilters: () => void;
   switchContractYear: (year: ContractYear) => Promise<void>;
+  openPage: (page: Page) => void;
 }
 
 /**
@@ -46,6 +48,7 @@ export const useRateStore = create<RateStore>((set, get) => ({
   isLoading: false,
   error: null,
   contractYear: readUrlState().contractYear ?? recallContractYear(),
+  page: readPage(),
   filters: defaultFilters,
 
   // Load data for a specific contract year
@@ -101,6 +104,17 @@ export const useRateStore = create<RateStore>((set, get) => ({
     if (year === get().contractYear && get().allRates.length > 0) return;
     await get().loadData(year);
   },
+
+  // Open another page as a step in the browser's history, so that Back returns from it
+  openPage: (page: Page) => {
+    try {
+      window.history.pushState(null, '', pageHref(page));
+    } catch {
+      // Not allowed in sandboxed frames; the page still opens
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    set({ page });
+  },
 }));
 
 /** The contract year, for the parts of the page that are only shown once it is known */
@@ -109,3 +123,5 @@ export function useContractYear(): ContractYear {
   if (contractYear === null) throw new Error('No contract year has been chosen');
   return contractYear;
 }
+
+window.addEventListener('popstate', () => useRateStore.setState({ page: readPage() }));

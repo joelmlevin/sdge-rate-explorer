@@ -4,6 +4,9 @@
  *
  * Defaults are left out. The contract year has no default, so it is always in the address,
  * and is null if the address does not name one.
+ *
+ * ?page=credits opens the credit page instead of the prices. The other parameters stay in
+ * the address, so the way back leads to the same view.
  */
 
 import { format, isValid, parse } from 'date-fns';
@@ -67,4 +70,18 @@ export function writeUrlState(state: UrlState): void {
     // Sandboxed frames forbid this, and some browsers limit how often it can be called.
     // The app works the same without it.
   }
+}
+
+export type Page = 'prices' | 'credits';
+
+export function readPage(search: string = window.location.search): Page {
+  return new URLSearchParams(search).get('page') === 'credits' ? 'credits' : 'prices';
+}
+
+/** The current address, but for another page */
+export function pageHref(page: Page): string {
+  const url = new URL(window.location.href);
+  if (page === 'prices') url.searchParams.delete('page');
+  else url.searchParams.set('page', page);
+  return url.href;
 }

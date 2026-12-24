@@ -2,6 +2,8 @@
  * About section - Appears at the top of the page (in the footer on phones, to save height)
  */
 
+import PageLink from './PageLink';
+
 export default function About() {
   return (
     <div className="hidden sm:block bg-white border-b border-black">
@@ -16,7 +18,8 @@ export default function About() {
           >
             SDG&E NBT export pricing
           </a>
-          .
+          .{' '}
+          <PageLink page="credits">How much export credit can you use?</PageLink>
         </p>
       </div>
     </div>
