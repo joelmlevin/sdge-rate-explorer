@@ -16,8 +16,8 @@ export default function Footer() {
           >
             export prices
           </a>
-          . If San Diego Community Power or Clean Energy Alliance
-          supplies your electricity, they set your generation credit, so your total may differ from the one shown here.
+          . If San Diego Community Power or Clean Energy Alliance supplies your electricity, your generation credit
+          is SDG&E's generation rate plus a small adder (0.75¢ and 1¢/kWh, as of September 2026).
         </p>
         <div className="flex flex-wrap items-center justify-center text-sm sm:text-base text-gray-600">
           <a

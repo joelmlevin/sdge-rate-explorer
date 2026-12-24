@@ -189,18 +189,12 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
       <div className="hidden pointer-coarse:flex mt-4 items-center justify-between gap-3 min-h-14 border border-black px-4 py-2 text-sm" aria-live="polite"
            style={{ color: designSystem.colors.text.secondary }}>
         {tapped && tappedRate !== undefined ? (
-          <>
-            <span className="tabular-nums">
-              <span className="font-bold" style={{ color: designSystem.colors.text.primary }}>
-                {toCents(tappedRate).toFixed(2)}¢
-              </span>
-              {' '}{format(new Date(`${tapped.date}T00:00:00`), 'MMM d')}, {formatHour(tapped.hour)}
+          <span className="tabular-nums">
+            <span className="font-bold" style={{ color: designSystem.colors.text.primary }}>
+              {toCents(tappedRate).toFixed(2)}¢
             </span>
-            <button type="button" onClick={() => onDateClick?.(tapped.date)}
-                    className="shrink-0 min-h-11 pl-3 text-[#0000ee] underline">
-              Open week
-            </button>
-          </>
+            {' '}{format(new Date(`${tapped.date}T00:00:00`), 'MMM d')}, {formatHour(tapped.hour)}
+          </span>
         ) : (
           <span>Tap or drag across the heatmap to read a rate.</span>
         )}
