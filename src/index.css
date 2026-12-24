@@ -28,6 +28,20 @@
   }
 }
 
+/* The month-by-hour grid has the same rows, sized for the taller stack above and below
+   them: the switch and the month headings. On wide screens its rows are tighter than the
+   week's, so that it fits a laptop window. */
+.month-hour-grid {
+  --hour-row: clamp(1rem, (100svh - 17rem) / 24, 1.75rem);
+  --hour-text: clamp(0.625rem, min(var(--hour-row) * 0.68, 3.1vw), 0.875rem);
+}
+@media (width >= 40rem) {
+  .month-hour-grid {
+    --hour-row: clamp(1.125rem, (100svh - 18rem) / 24, 1.5rem);
+    --hour-text: min(var(--hour-row) * 0.8, 1rem);
+  }
+}
+
 /* Custom styles for the app */
 body {
   margin: 0;

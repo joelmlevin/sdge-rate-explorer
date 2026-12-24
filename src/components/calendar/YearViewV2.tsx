@@ -8,6 +8,7 @@ import { toCents } from '../../utils/rateUtils';
 import type { RateEntry, RateComponent } from '../../types';
 import { designs, type DesignVariant } from '../../styles/designs';
 import YearHeatmap from './YearHeatmap';
+import YearRateGrid from './YearRateGrid';
 
 interface YearViewProps {
   rates: RateEntry[];
@@ -37,7 +38,7 @@ export default function YearViewV2({ rates, year, onMonthClick, onDateClick, des
   }
 
   return (
-    <div className={`${designSystem.borders.radius} overflow-hidden`}
+    <div className={`${designSystem.borders.radius} overflow-clip`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
       <div className="hidden sm:block px-4 py-3 border-b" style={{ borderColor: designSystem.colors.border }}>
@@ -45,6 +46,10 @@ export default function YearViewV2({ rates, year, onMonthClick, onDateClick, des
           <h2 className="text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>{year}</h2>
           {datePickerComponent}
         </div>
+      </div>
+
+      <div className="border-b" style={{ borderColor: designSystem.colors.border }}>
+        <YearRateGrid rates={rates} year={year} rateComponent={rateComponent} onMonthClick={onMonthClick} />
       </div>
 
       {/* Month grid - 3 columns on phones, 4 on wider screens. The cells overlap by one
