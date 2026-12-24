@@ -5,9 +5,10 @@
 export default function About() {
   return (
     <div className="bg-blue-50 border-b border-blue-100">
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
-        <p className="text-sm text-gray-700">
-          This is a tool for visualizing and exploring{' '}
+      <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-3">
+        <p className="text-xs sm:text-sm text-gray-700">
+          <span className="sm:hidden">Hourly </span>
+          <span className="hidden sm:inline">This is a tool for visualizing and exploring </span>
           <a
             href="https://www.sdge.com/solar/solar-billing-plan/export-pricing"
             target="_blank"
@@ -16,7 +17,10 @@ export default function About() {
           >
             SDG&E NBT export pricing
           </a>
-          . Make sure that you select the correct contract year, using the menu in the top right.
+          <span className="sm:hidden">. Set your contract year above.</span>
+          <span className="hidden sm:inline">
+            . Make sure that you select the correct contract year, using the menu in the top right.
+          </span>
         </p>
       </div>
     </div>

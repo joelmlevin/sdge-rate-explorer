@@ -61,14 +61,31 @@ export function aggregateHourlyRate(rates: RateEntry[]): HourlyRate | null {
   };
 }
 
+// Rows grouped by date, built once per loaded dataset. Without this, every day
+// drawn rescans all ~175,000 rows, which makes the year view slow on phones.
+const ratesByDateCache = new WeakMap<RateEntry[], Map<string, RateEntry[]>>();
+
+function getRatesByDate(rates: RateEntry[]): Map<string, RateEntry[]> {
+  let byDate = ratesByDateCache.get(rates);
+  if (!byDate) {
+    byDate = new Map();
+    for (const rate of rates) {
+      const dayRates = byDate.get(rate.date);
+      if (dayRates) dayRates.push(rate);
+      else byDate.set(rate.date, [rate]);
+    }
+    ratesByDateCache.set(rates, byDate);
+  }
+  return byDate;
+}
+
 /**
  * Process all rates for a single day
  */
 export function processDayRates(rates: RateEntry[], date: Date): DaySummary | null {
   const dateStr = format(date, 'yyyy-MM-dd');
 
-  // Filter rates for this specific day
-  const dayRates = rates.filter(r => r.date === dateStr);
+  const dayRates = getRatesByDate(rates).get(dateStr) ?? [];
 
   if (dayRates.length === 0) return null;
 

@@ -40,15 +40,15 @@ export default function YearViewV2({ rates, year, onMonthClick, onDateClick, des
     <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-8 py-6 border-b" style={{ borderColor: designSystem.colors.border }}>
-        <div className="flex items-center gap-3">
-          <h2 className="text-4xl font-bold" style={{ color: designSystem.colors.text.primary }}>{year}</h2>
+      <div className="px-4 py-3 sm:px-8 sm:py-6 border-b" style={{ borderColor: designSystem.colors.border }}>
+        <div className="flex items-center justify-between sm:justify-start gap-3">
+          <h2 className="text-2xl sm:text-4xl font-bold" style={{ color: designSystem.colors.text.primary }}>{year}</h2>
           {datePickerComponent}
         </div>
       </div>
 
-      {/* Month grid - fixed 4 columns × 3 rows */}
-      <div className="p-8 grid grid-cols-4 gap-4">
+      {/* Month grid - 3 columns on phones, 4 on wider screens */}
+      <div className="p-2 sm:p-8 grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
         {monthSummaries.map(month => (
           <MonthCard
             key={month.month}
@@ -58,6 +58,10 @@ export default function YearViewV2({ rates, year, onMonthClick, onDateClick, des
           />
         ))}
       </div>
+
+      <p className="sm:hidden px-4 pb-3 text-xs" style={{ color: designSystem.colors.text.secondary }}>
+        Average rate, with the average daily low and high below it (¢/kWh). Tap a month to open it.
+      </p>
 
       {/* Year Heatmap */}
       <div className="border-t" style={{ borderColor: designSystem.colors.border }}>
@@ -79,7 +83,7 @@ function MonthCard({ summary, onClick, design }: MonthCardProps) {
 
   return (
     <div
-      className={`${designSystem.borders.radius} p-5 cursor-pointer transition-all hover:shadow-lg`}
+      className={`${designSystem.borders.radius} p-2.5 sm:p-5 cursor-pointer transition-all hover:shadow-lg`}
       style={{
         backgroundColor: designSystem.colors.surface,
         border: `2px solid ${designSystem.colors.border}`,
@@ -92,11 +96,24 @@ function MonthCard({ summary, onClick, design }: MonthCardProps) {
         e.currentTarget.style.borderColor = designSystem.colors.border;
       }}
     >
-      <h3 className="text-lg font-bold mb-4" style={{ color: designSystem.colors.text.primary }}>
+      {/* Phones: average, then the low-high range */}
+      <div className="sm:hidden tabular-nums">
+        <h3 className="text-sm font-medium" style={{ color: designSystem.colors.text.secondary }}>
+          {monthName.slice(0, 3)}
+        </h3>
+        <div className="text-lg leading-snug font-bold" style={{ color: designSystem.colors.text.primary }}>
+          {toCents(overallAvg).toFixed(1)}¢
+        </div>
+        <div className="text-xs" style={{ color: designSystem.colors.text.secondary }}>
+          {toCents(avgDailyMin).toFixed(1)}–{toCents(avgDailyMax).toFixed(1)}
+        </div>
+      </div>
+
+      <h3 className="hidden sm:block text-lg font-bold mb-4" style={{ color: designSystem.colors.text.primary }}>
         {monthName}
       </h3>
 
-      <div className="space-y-3 text-sm">
+      <div className="hidden sm:block space-y-3 text-sm">
         <div className="flex justify-between items-baseline">
           <span style={{ color: designSystem.colors.text.secondary }}>Days</span>
           <span className="font-bold tabular-nums" style={{ color: designSystem.colors.text.primary }}>
@@ -128,7 +145,7 @@ function MonthCard({ summary, onClick, design }: MonthCardProps) {
       </div>
 
       {/* Visual indicator */}
-      <div className={`mt-4 h-2 ${designSystem.borders.radius}`} style={{
+      <div className={`hidden sm:block mt-4 h-2 ${designSystem.borders.radius}`} style={{
         background: 'linear-gradient(to right, #8B5CF6, #14B8A6, #EAB308)'
       }}></div>
     </div>

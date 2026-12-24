@@ -3,7 +3,7 @@
  * Allows users to quickly navigate to any date within the available data range
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { format, isValid } from 'date-fns';
 
 interface QuickDatePickerProps {
@@ -22,6 +22,15 @@ export default function QuickDatePicker({
   const [selectedMonth, setSelectedMonth] = useState(currentDate.getMonth() + 1);
   const [selectedDay, setSelectedDay] = useState(currentDate.getDate());
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOnEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [isOpen]);
 
   // Generate year options based on available range
   const yearOptions = availableRange
@@ -118,7 +127,7 @@ export default function QuickDatePicker({
       {/* Trigger button */}
       <button
         onClick={handleToggle}
-        className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+        className="shrink-0 whitespace-nowrap px-3 py-2 sm:py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
         title="Change date"
       >
         Change Date
@@ -139,7 +148,10 @@ export default function QuickDatePicker({
 
           {/* Modal content */}
           <div
-            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xl shadow-2xl border-2 border-gray-200 p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select date"
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xl shadow-2xl border-2 border-gray-200 p-5 sm:p-8 max-h-[calc(100dvh-2rem)] overflow-y-auto"
             style={{
               zIndex: 1000000,
               width: 'calc(100% - 2rem)',

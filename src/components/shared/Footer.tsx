@@ -5,7 +5,11 @@
 export default function Footer() {
   return (
     <footer className="mt-auto border-t border-gray-200 bg-white">
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <p className="mb-4 max-w-3xl mx-auto text-center text-xs text-gray-500">
+          Rates are SDG&E's published export prices. If San Diego Community Power or Clean Energy Alliance
+          supplies your electricity, they set your generation credit, so your total may differ from the one shown here.
+        </p>
         <div className="flex flex-wrap items-center justify-center text-sm text-gray-600">
           <a
             href="https://github.com/joelmlevin/sdge-rate-explorer"

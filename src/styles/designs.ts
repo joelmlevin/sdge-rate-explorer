@@ -76,7 +76,7 @@ export const designs: Record<DesignVariant, DesignSystem> = {
     },
     borders: {
       radius: 'rounded-lg',
-      width: 'border',
+      width: '1px',
     },
   },
 
@@ -113,7 +113,7 @@ export const designs: Record<DesignVariant, DesignSystem> = {
     },
     borders: {
       radius: 'rounded',
-      width: 'border',
+      width: '1px',
     },
   },
 
@@ -150,7 +150,7 @@ export const designs: Record<DesignVariant, DesignSystem> = {
     },
     borders: {
       radius: 'rounded-none',
-      width: 'border-2',
+      width: '2px',
     },
   },
 };

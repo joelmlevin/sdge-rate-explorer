@@ -11,11 +11,11 @@ Visualize San Diego Gas & Electric (SDG&E) solar **export (buyback) rates** by h
 - **Contract-year selector** (2023–2026 / NBT23–NBT26)
 - **Day / Week / Month / Year views** — color-coded hourly rates and a full-year heatmap
 - **Rate-component toggle** — Total, Generation, or Delivery (Total by default)
-- Best-hour highlighting, hover tooltips, and CSV export
+- Best-hour highlighting, with details on hover (or on tap, on phones and tablets)
 
 ## Which contract year?
 
-Pick the year you submitted your SDG&E solar application — it fixes your rate schedule for the life of the agreement:
+Pick the year you submitted your SDG&E solar application — it sets your export prices. SDG&E guarantees them for nine years from your permission-to-operate date; prices after that are illustrative only:
 
 | Year | Schedule |
 |------|----------|
@@ -41,7 +41,7 @@ Deploys are **manual and run from `main`**; the live site is GitHub Pages servin
 
 ## Tech stack
 
-React 19 · TypeScript · Vite · React Router · Zustand · Tailwind CSS · date-fns
+React 19 · TypeScript · Vite · Zustand · Tailwind CSS · date-fns
 
 ## License
 

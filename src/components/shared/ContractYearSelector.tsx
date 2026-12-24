@@ -20,8 +20,8 @@ export default function ContractYearSelector({
   const [isOpen, setIsOpen] = useState(false);
 
   const handleYearClick = async (year: ContractYear) => {
+    setIsOpen(false);
     if (year !== currentYear && !isLoading) {
-      setIsOpen(false);
       await onYearChange(year);
     }
   };
@@ -33,7 +33,7 @@ export default function ContractYearSelector({
         onClick={() => !isLoading && setIsOpen(!isOpen)}
         disabled={isLoading}
         className={`
-          flex items-center gap-3 px-5 py-3 rounded-xl border-2 shadow-sm
+          flex items-center gap-2 sm:gap-3 px-3 py-1.5 sm:px-5 sm:py-2 rounded-xl whitespace-nowrap border-2 shadow-sm
           ${isLoading ? 'bg-gray-100 border-gray-300 cursor-not-allowed' : 'bg-white border-blue-400 hover:border-blue-600 hover:shadow-md'}
           transition-all duration-200
         `}
@@ -42,7 +42,7 @@ export default function ContractYearSelector({
           <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">
             Contract Year
           </span>
-          <span className="text-base font-bold text-gray-900">
+          <span className="text-sm sm:text-base font-bold text-gray-900">
             {CONTRACT_YEAR_INFO[currentYear].label}
           </span>
         </div>
@@ -63,12 +63,12 @@ export default function ContractYearSelector({
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-10"
+            className="fixed inset-0 z-30"
             onClick={() => setIsOpen(false)}
           />
 
           {/* Menu */}
-          <div className="absolute right-0 mt-2 w-96 bg-white rounded-xl shadow-2xl border-2 border-blue-200 z-20">
+          <div className="absolute right-0 mt-2 w-[min(24rem,calc(100vw-2rem))] bg-white rounded-xl shadow-2xl border-2 border-blue-200 z-40">
             <div className="py-2">
               {AVAILABLE_CONTRACT_YEARS.map((year) => {
                 const info = CONTRACT_YEAR_INFO[year];

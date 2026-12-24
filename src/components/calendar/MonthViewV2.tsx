@@ -34,12 +34,12 @@ export default function MonthViewV2({ rates, year, month, onDayClick, design = '
     <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-8 py-6 border-b" style={{
+      <div className="px-4 py-3 sm:px-8 sm:py-6 border-b" style={{
         borderColor: designSystem.colors.border,
         backgroundColor: designSystem.colors.surface
       }}>
-        <div className="flex items-center gap-3">
-          <h2 className={`text-3xl font-bold`} style={{ color: designSystem.colors.text.primary }}>
+        <div className="flex items-center justify-between sm:justify-start gap-3">
+          <h2 className="text-xl sm:text-3xl font-bold" style={{ color: designSystem.colors.text.primary }}>
             {format(new Date(year, month - 1), 'MMMM yyyy')}
           </h2>
           {datePickerComponent}
@@ -53,7 +53,7 @@ export default function MonthViewV2({ rates, year, month, onDayClick, design = '
           {dayNames.map((day, i) => (
             <div
               key={day}
-              className={`py-3 text-center border-r last:border-r-0 ${designSystem.typography.label}`}
+              className={`py-2 sm:py-3 text-center border-r last:border-r-0 ${designSystem.typography.label}`}
               style={{
                 borderColor: designSystem.colors.borderLight,
                 color: i === 0 || i === 6 ? designSystem.colors.weekend.text : designSystem.colors.text.secondary
@@ -82,6 +82,13 @@ export default function MonthViewV2({ rates, year, month, onDayClick, design = '
           ))}
         </div>
       </div>
+
+      <p className="sm:hidden px-4 py-2 text-xs border-t" style={{
+        borderColor: designSystem.colors.border,
+        color: designSystem.colors.text.secondary
+      }}>
+        Each day shows its highest rate (¢/kWh) and when it starts. Tap a day for all 24 hours.
+      </p>
     </div>
   );
 }
@@ -125,11 +132,10 @@ function DayCell({ daySummary, onClick, design, rateComponent }: DayCellProps) {
   if (!daySummary) {
     return (
       <div
-        className="border-r last:border-r-0"
+        className="border-r last:border-r-0 min-h-16 sm:min-h-22 lg:min-h-0 lg:aspect-[1/0.85]"
         style={{
           backgroundColor: designSystem.colors.background,
           borderColor: designSystem.colors.borderLight,
-          aspectRatio: '1 / 0.85'
         }}
       />
     );
@@ -167,17 +173,6 @@ function DayCell({ daySummary, onClick, design, rateComponent }: DayCellProps) {
   const yMin = minRate;
   const range = yMax - yMin;
 
-  // Debug logging
-  if (showBarChart && dayNumber === 1) {
-    console.log('Day 1 bar chart:', {
-      yMax,
-      yMin,
-      range,
-      sampleRate: hourlyRates[0]?.totalRate,
-      sampleBarHeight: range > 0 ? ((hourlyRates[0]?.totalRate - yMin) / range) * 100 : 50
-    });
-  }
-
   const cellStyle: React.CSSProperties = {
     backgroundColor: isWeekend ? designSystem.colors.weekend.bg : designSystem.colors.surface,
     borderColor: designSystem.colors.borderLight,
@@ -185,25 +180,35 @@ function DayCell({ daySummary, onClick, design, rateComponent }: DayCellProps) {
 
   return (
     <div
-      className={`border-r last:border-r-0 ${onClick ? 'cursor-pointer' : ''} relative overflow-hidden`}
-      style={{...cellStyle, aspectRatio: '1 / 0.85'}}
+      className={`border-r last:border-r-0 ${onClick ? 'cursor-pointer' : ''} relative overflow-hidden min-h-16 sm:min-h-22 lg:min-h-0 lg:aspect-[1/0.85]`}
+      style={cellStyle}
       onClick={onClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       {!showBarChart ? (
         // Normal view
-        <div className="h-full flex flex-col p-2">
+        <div className="h-full flex flex-col items-center sm:items-stretch p-1 sm:p-2">
           {/* Day number */}
           <div
-            className="text-3xl font-extrabold"
+            className="text-xs sm:text-xl lg:text-3xl font-medium sm:font-extrabold"
             style={{ color: designSystem.colors.text.primary }}
           >
             {dayNumber}
           </div>
 
+          {/* Phones: only the high and its hour fit */}
+          <div className="sm:hidden flex-1 flex flex-col justify-center items-center leading-tight tabular-nums">
+            <div className="text-[13px] font-bold" style={{ color: designSystem.colors.text.primary }}>
+              {toCents(maxRate).toFixed(1)}
+            </div>
+            <div className="text-[11px]" style={{ color: designSystem.colors.text.secondary }}>
+              {formatHourCompact(bestExportHour)}
+            </div>
+          </div>
+
           {/* Rate range */}
-          <div className="flex-1 flex flex-col justify-center items-start">
+          <div className="hidden sm:flex flex-1 flex-col justify-center items-start">
             <div className="text-xs leading-tight"
                  style={{ color: designSystem.colors.text.primary }}>
               {toCents(minRate).toFixed(1)}-{toCents(maxRate).toFixed(1)}¢
