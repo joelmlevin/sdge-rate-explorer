@@ -14,13 +14,18 @@ import Footer from '../shared/Footer';
 import { addDays, addMonths, addWeeks, addYears, endOfMonth, endOfWeek, endOfYear, format, isSameMonth, parse, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
 import { designs, type DesignVariant } from '../../styles/designs';
 import { getDateRange } from '../../services/dataService';
+import { readUrlState, writeUrlState, VIEW_MODES, type ViewMode } from '../../utils/urlState';
 import type { RateComponent } from '../../types';
-
-const VIEW_MODES = ['day', 'week', 'month', 'year'] as const;
-type ViewMode = typeof VIEW_MODES[number];
 
 /** SDG&E guarantees export prices for this many years from permission to operate */
 const GUARANTEE_YEARS = 9;
+
+/** Short name of the period on screen, e.g. "Dec 20 - 26, 2026" */
+function periodLabel(mode: ViewMode, { start, end }: { start: Date; end: Date }): string {
+  if (mode === 'day') return format(start, 'EEE, MMM d, yyyy');
+  if (mode === 'week') return `${format(start, 'MMM d')} - ${format(end, isSameMonth(start, end) ? 'd, yyyy' : 'MMM d, yyyy')}`;
+  return format(start, mode === 'month' ? 'MMMM yyyy' : 'yyyy');
+}
 
 /** Which day to select when browsing to a month: today if it is this month, else the 1st */
 function dateInMonth(month: Date): Date {
@@ -31,13 +36,22 @@ function dateInMonth(month: Date): Date {
 export default function CalendarExplorerV2() {
   const { allRates, isLoading, error, contractYear } = useRateStore();
 
-  const [viewMode, setViewMode] = useState<ViewMode>('week');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => readUrlState().viewMode);
   // The selected date is the only navigation state. The year and month are read
   // from it, so switching views can never land on a different period.
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(() => readUrlState().date);
   const selectedYear = selectedDate.getFullYear();
   const selectedMonth = selectedDate.getMonth() + 1;
-  const [rateComponent, setRateComponent] = useState<RateComponent>('total');
+  const [rateComponent, setRateComponent] = useState<RateComponent>(() => readUrlState().rateComponent);
+
+  // Holding an arrow key changes the date many times a second, so wait for a pause.
+  // contractYear only changes once its rates have loaded, so the address never names
+  // a contract year that failed to load.
+  useEffect(() => {
+    const timer = setTimeout(() => writeUrlState({ contractYear, viewMode, date: selectedDate, rateComponent }), 150);
+    return () => clearTimeout(timer);
+  }, [contractYear, viewMode, selectedDate, rateComponent]);
+
   const design: DesignVariant = 'minimal';
 
   const designSystem = designs[design];
@@ -137,7 +151,7 @@ export default function CalendarExplorerV2() {
     color: active ? '#FFFFFF' : designSystem.colors.text.primary,
     border: `${designSystem.borders.width} solid #000000`,
   });
-  const buttonClass = 'h-11 pc:h-7 px-3 -ml-px first:ml-0 text-sm pc:text-[13px] cursor-pointer';
+  const buttonClass = 'h-10 sm:h-11 pc:h-7 px-1.5 sm:px-3 -ml-px first:ml-0 text-sm pc:text-[13px] cursor-pointer';
 
   const datePicker = (
     <QuickDatePicker
@@ -150,16 +164,17 @@ export default function CalendarExplorerV2() {
   return (
     <div className="flex-1 flex flex-col" style={{ backgroundColor: designSystem.colors.background }}>
       <div className="w-full">
-        {/* Controls: one row, or on phones the view tabs above the arrows and rate selector */}
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-4 py-2 border-b border-black bg-white">
-          <div className="flex w-full sm:w-auto">
+        {/* Controls. Wider screens: one row. Phones: view tabs and rate selector, then the
+            arrows around the date, which opens the date picker. */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:gap-3 px-4 py-2 border-b border-black bg-white">
+          <div className="flex flex-1 sm:flex-none">
             {VIEW_MODES.map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setViewMode(mode)}
                 aria-pressed={viewMode === mode}
-                className={`flex-1 sm:flex-none ${buttonClass}`}
+                className={`flex-1 sm:flex-none max-[359px]:px-0 max-[359px]:text-xs ${buttonClass}`}
                 style={buttonStyle(viewMode === mode)}
               >
                 <span className="sm:underline">{mode[0].toUpperCase()}</span>{mode.slice(1)}
@@ -167,21 +182,7 @@ export default function CalendarExplorerV2() {
             ))}
           </div>
 
-          <div className="flex items-center sm:ml-auto">
-            <button type="button" onClick={() => step(-1)} aria-label={`Previous ${viewMode}`}
-                    className={`min-w-11 pc:min-w-0 hover:opacity-80 ${buttonClass}`} style={buttonStyle(false)}>
-              ←<span className="hidden sm:inline"> Previous</span>
-            </button>
-            <button type="button" onClick={goToToday} className={buttonClass} style={buttonStyle(true)}>
-              Today
-            </button>
-            <button type="button" onClick={() => step(1)} aria-label={`Next ${viewMode}`}
-                    className={`min-w-11 pc:min-w-0 hover:opacity-80 ${buttonClass}`} style={buttonStyle(false)}>
-              <span className="hidden sm:inline">Next </span>→
-            </button>
-          </div>
-
-          <div>
+          <div className="sm:order-last">
             {/* 16px text on phones: iOS zooms the page when a smaller select is focused */}
             <select
               value={rateComponent}
@@ -195,6 +196,28 @@ export default function CalendarExplorerV2() {
               <option value="generation">Generation</option>
               <option value="delivery">Delivery</option>
             </select>
+          </div>
+
+          <div className="flex items-center w-full sm:w-auto sm:ml-auto">
+            <button type="button" onClick={() => step(-1)} aria-label={`Previous ${viewMode}`}
+                    className={`min-w-11 pc:min-w-0 hover:opacity-80 ${buttonClass}`} style={buttonStyle(false)}>
+              ←<span className="hidden sm:inline"> Previous</span>
+            </button>
+            <div className="sm:hidden flex-1 -ml-px">
+              <QuickDatePicker
+                currentDate={selectedDate}
+                availableRange={parsedRange}
+                onDateChange={setSelectedDate}
+                label={periodLabel(viewMode, activeRange)}
+              />
+            </div>
+            <button type="button" onClick={() => step(1)} aria-label={`Next ${viewMode}`}
+                    className={`min-w-11 pc:min-w-0 hover:opacity-80 sm:order-last ${buttonClass}`} style={buttonStyle(false)}>
+              <span className="hidden sm:inline">Next </span>→
+            </button>
+            <button type="button" onClick={goToToday} className={`max-sm:ml-2 ${buttonClass}`} style={buttonStyle(true)}>
+              Today
+            </button>
           </div>
         </div>
 
@@ -273,11 +296,6 @@ export default function CalendarExplorerV2() {
             year={selectedYear}
             onMonthClick={handleMonthClick}
             rateComponent={rateComponent}
-            onDateClick={(date) => {
-              setSelectedDate(parse(date, 'yyyy-MM-dd', new Date()));
-              setViewMode('week');
-            }}
-            design={design}
             datePickerComponent={datePicker}
           />
         )}

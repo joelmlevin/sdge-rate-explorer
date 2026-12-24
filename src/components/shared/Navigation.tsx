@@ -16,9 +16,9 @@ export default function Navigation() {
   return (
     <nav className="bg-white border-b border-black">
       <div className="px-4">
-        <div className="flex items-center justify-between gap-3 min-h-16 py-2">
+        <div className="flex items-center justify-between gap-3 min-h-12 py-1 sm:min-h-16 sm:py-2">
           <div className="flex items-center">
-            <h1 className="text-lg leading-tight sm:text-3xl tracking-tight font-bold text-black">SDG&E NBT Export Rate Tool</h1>
+            <h1 className="text-[15px] leading-tight sm:text-3xl tracking-tight font-bold text-black">SDG&E NBT Export Rate Tool</h1>
           </div>
           <ContractYearSelector
             currentYear={contractYear}

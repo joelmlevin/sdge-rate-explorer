@@ -6,7 +6,8 @@
 import { create } from 'zustand';
 import type { RateEntry, RateFilters } from '../types';
 import { loadRates, filterRates } from '../services/dataService';
-import { DEFAULT_CONTRACT_YEAR, type ContractYear } from '../config/contractYears';
+import { readUrlState } from '../utils/urlState';
+import type { ContractYear } from '../config/contractYears';
 
 interface RateStore {
   // Data state
@@ -42,7 +43,7 @@ export const useRateStore = create<RateStore>((set, get) => ({
   filteredRates: [],
   isLoading: false,
   error: null,
-  contractYear: DEFAULT_CONTRACT_YEAR,
+  contractYear: readUrlState().contractYear,
   filters: defaultFilters,
 
   // Load data for a specific contract year

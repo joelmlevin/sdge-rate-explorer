@@ -6,11 +6,13 @@
 import type { RateEntry, RateFilters } from '../types';
 import { getMonthName, getDayOfWeekName } from '../utils/dateUtils';
 import { toCents } from '../utils/rateUtils';
+import { addHour, addRate, type YearSchedule } from '../utils/schedule';
 import { AVAILABLE_CONTRACT_YEARS, DEFAULT_CONTRACT_YEAR, type ContractYear } from '../config/contractYears';
 
 // In-memory cache for processed data (per contract year)
 const cachedRates: Map<ContractYear, RateEntry[]> = new Map();
 const cachePromises: Map<ContractYear, Promise<RateEntry[]>> = new Map();
+const schedulePromises: Map<ContractYear, Promise<Map<number, YearSchedule>>> = new Map();
 
 // Type for the optimized JSON format
 interface OptimizedRateData {
@@ -33,6 +35,47 @@ interface OptimizedRateData {
     number,  // total
     string   // dayType (w/e/h)
   ]>;
+}
+
+async function fetchRateFile(contractYear: ContractYear): Promise<OptimizedRateData> {
+  // Use import.meta.env.BASE_URL to get the correct base path for both dev and production
+  const basePath = import.meta.env.BASE_URL || '/';
+  const response = await fetch(`${basePath}rates-${contractYear}.json`);
+
+  if (!response.ok) {
+    throw new Error(`Failed to load rates for ${contractYear}: ${response.status} ${response.statusText}`);
+  }
+
+  return response.json();
+}
+
+/**
+ * Load a contract year for comparison only, as one schedule per calendar year.
+ * This keeps a few thousand prices in memory instead of about 175,000 rate entries.
+ */
+export function loadSchedules(contractYear: ContractYear): Promise<Map<number, YearSchedule>> {
+  const existingPromise = schedulePromises.get(contractYear);
+  if (existingPromise) return existingPromise;
+
+  const loadPromise = (async () => {
+    const schedules = new Map<number, YearSchedule>();
+    const cached = cachedRates.get(contractYear);
+    if (cached) {
+      for (const rate of cached) addRate(schedules, rate);
+    } else {
+      const { data } = await fetchRateFile(contractYear);
+      for (const [date, hour, generationRate, deliveryRate, , dayType] of data) {
+        addHour(schedules, Number(date.slice(0, 4)), Number(date.slice(5, 7)), hour,
+                dayType === 'w' ? 'weekday' : 'weekend', generationRate, deliveryRate);
+      }
+    }
+    return schedules;
+  })();
+
+  schedulePromises.set(contractYear, loadPromise);
+  // Forget a failed load so that it can be tried again
+  loadPromise.catch(() => schedulePromises.delete(contractYear));
+  return loadPromise;
 }
 
 /**
@@ -61,15 +104,7 @@ export async function loadRates(contractYear: ContractYear = DEFAULT_CONTRACT_YE
   // Start loading
   const loadPromise = (async () => {
     try {
-      // Use import.meta.env.BASE_URL to get the correct base path for both dev and production
-      const basePath = import.meta.env.BASE_URL || '/';
-      const response = await fetch(`${basePath}rates-${contractYear}.json`);
-
-      if (!response.ok) {
-        throw new Error(`Failed to load rates for ${contractYear}: ${response.status} ${response.statusText}`);
-      }
-
-      const json: OptimizedRateData = await response.json();
+      const json = await fetchRateFile(contractYear);
       const processed = processOptimizedData(json);
 
       // Cache the processed data
@@ -262,8 +297,10 @@ export function clearCache(contractYear?: ContractYear): void {
   if (contractYear) {
     cachedRates.delete(contractYear);
     cachePromises.delete(contractYear);
+    schedulePromises.delete(contractYear);
   } else {
     cachedRates.clear();
     cachePromises.clear();
+    schedulePromises.clear();
   }
 }

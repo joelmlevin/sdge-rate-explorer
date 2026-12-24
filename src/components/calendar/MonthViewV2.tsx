@@ -34,12 +34,12 @@ export default function MonthViewV2({ rates, year, month, onDayClick, design = '
     <div className={`${designSystem.borders.radius} overflow-hidden`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-4 py-2.5 sm:py-3 border-b" style={{
+      <div className="hidden sm:block px-4 py-3 border-b" style={{
         borderColor: designSystem.colors.border,
         backgroundColor: designSystem.colors.surface
       }}>
         <div className="flex items-center justify-between sm:justify-start gap-3">
-          <h2 className="text-xl sm:text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
+          <h2 className="text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
             {format(new Date(year, month - 1), 'MMMM yyyy')}
           </h2>
           {datePickerComponent}
