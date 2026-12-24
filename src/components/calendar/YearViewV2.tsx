@@ -9,6 +9,7 @@ import type { RateEntry, RateComponent } from '../../types';
 import { designs, type DesignVariant } from '../../styles/designs';
 import YearHeatmap from './YearHeatmap';
 import YearRateGrid from './YearRateGrid';
+import ContractComparison from './ContractComparison';
 
 interface YearViewProps {
   rates: RateEntry[];
@@ -73,6 +74,8 @@ export default function YearViewV2({ rates, year, onMonthClick, onDateClick, des
       <div className="border-t" style={{ borderColor: designSystem.colors.border }}>
         <YearHeatmap rates={rates} year={year} design={design} rateComponent={rateComponent} onDateClick={onDateClick} />
       </div>
+
+      <ContractComparison rates={rates} year={year} rateComponent={rateComponent} onMonthClick={onMonthClick} />
     </div>
   );
 }

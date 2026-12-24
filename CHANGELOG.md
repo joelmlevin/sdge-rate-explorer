@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Month-by-hour grid** at the top of the Year view: the whole year's rates in one 12 × 24 table, with a weekday / weekend & holiday switch
 - **Links that remember the view**: contract year, view, date and rate component are kept in the page address, so a bookmark or shared link opens the same thing
+- **Compare contract years**: a link at the bottom of the Year view shows how the rates of two contract years differ by month and hour, and says which contract years are identical
 - Notes on the nine-year price guarantee and on community choice (CCA) customers
 
 ## [2.1.1] - 2026-01-19
