@@ -4,7 +4,7 @@
  */
 
 import { useMemo, useState, useEffect, useEffectEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { useRateStore } from '../../store/useRateStore';
+import { useContractYear, useRateStore } from '../../store/useRateStore';
 import MonthViewV2 from './MonthViewV2';
 import WeekViewV3 from './WeekViewV3';
 import DayViewV2 from './DayViewV2';
@@ -34,7 +34,8 @@ function dateInMonth(month: Date): Date {
 }
 
 export default function CalendarExplorerV2() {
-  const { allRates, isLoading, error, contractYear } = useRateStore();
+  const { allRates, isLoading, error } = useRateStore();
+  const contractYear = useContractYear();
 
   const [viewMode, setViewMode] = useState<ViewMode>(() => readUrlState().viewMode);
   // The selected date is the only navigation state. The year and month are read

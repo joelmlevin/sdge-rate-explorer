@@ -1,6 +1,6 @@
 /**
  * Contract Year Selector Component
- * Allows users to switch between different contract years (2023, 2024, 2026)
+ * Allows users to switch between different contract years
  */
 
 import { useState } from 'react';
@@ -21,7 +21,7 @@ export default function ContractYearSelector({
 
   const handleYearClick = async (year: ContractYear) => {
     setIsOpen(false);
-    if (year !== currentYear && !isLoading) {
+    if (!isLoading) {
       await onYearChange(year);
     }
   };

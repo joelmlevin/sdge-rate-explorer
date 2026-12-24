@@ -20,11 +20,13 @@ export default function Navigation() {
           <div className="flex items-center">
             <h1 className="text-[15px] leading-tight sm:text-3xl tracking-tight font-bold text-black">SDG&E NBT Export Rate Tool</h1>
           </div>
-          <ContractYearSelector
-            currentYear={contractYear}
-            onYearChange={handleYearChange}
-            isLoading={isLoading}
-          />
+          {contractYear !== null && (
+            <ContractYearSelector
+              currentYear={contractYear}
+              onYearChange={handleYearChange}
+              isLoading={isLoading}
+            />
+          )}
         </div>
       </div>
     </nav>

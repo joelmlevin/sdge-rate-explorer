@@ -16,7 +16,7 @@ export default function About() {
           >
             SDG&E NBT export pricing
           </a>
-          . Make sure that you select the correct contract year, using the menu in the top right.
+          .
         </p>
       </div>
     </div>

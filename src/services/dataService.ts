@@ -7,7 +7,7 @@ import type { RateEntry, RateFilters } from '../types';
 import { getMonthName, getDayOfWeekName } from '../utils/dateUtils';
 import { toCents } from '../utils/rateUtils';
 import { addHour, addRate, type YearSchedule } from '../utils/schedule';
-import { AVAILABLE_CONTRACT_YEARS, DEFAULT_CONTRACT_YEAR, type ContractYear } from '../config/contractYears';
+import { AVAILABLE_CONTRACT_YEARS, type ContractYear } from '../config/contractYears';
 
 // In-memory cache for processed data (per contract year)
 const cachedRates: Map<ContractYear, RateEntry[]> = new Map();
@@ -83,7 +83,7 @@ export function loadSchedules(contractYear: ContractYear): Promise<Map<number, Y
  * Uses caching to avoid re-parsing on subsequent calls
  * @param contractYear The contract year to load (2023, 2024, 2025, or 2026)
  */
-export async function loadRates(contractYear: ContractYear = DEFAULT_CONTRACT_YEAR): Promise<RateEntry[]> {
+export async function loadRates(contractYear: ContractYear): Promise<RateEntry[]> {
   // Validate contract year
   if (!AVAILABLE_CONTRACT_YEARS.includes(contractYear)) {
     throw new Error(`Invalid contract year: ${contractYear}. Available years: ${AVAILABLE_CONTRACT_YEARS.join(', ')}`);

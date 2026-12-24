@@ -2,11 +2,12 @@
  * Keeps what is on screen in the page address, so that it can be bookmarked or shared,
  * e.g. ?contract=2026&view=month&date=2027-08-12&rate=generation
  *
- * Defaults are left out: a plain address opens this week with the default contract year.
+ * Defaults are left out. The contract year has no default, so it is always in the address,
+ * and is null if the address does not name one.
  */
 
 import { format, isValid, parse } from 'date-fns';
-import { AVAILABLE_CONTRACT_YEARS, DEFAULT_CONTRACT_YEAR, type ContractYear } from '../config/contractYears';
+import { parseContractYear, type ContractYear } from '../config/contractYears';
 import type { RateComponent } from '../types';
 
 export const VIEW_MODES = ['day', 'week', 'month', 'year'] as const;
@@ -14,7 +15,7 @@ export type ViewMode = typeof VIEW_MODES[number];
 const RATE_COMPONENTS: readonly RateComponent[] = ['total', 'generation', 'delivery'];
 
 export interface UrlState {
-  contractYear: ContractYear;
+  contractYear: ContractYear | null;
   viewMode: ViewMode;
   date: Date;
   rateComponent: RateComponent;
@@ -23,7 +24,7 @@ export interface UrlState {
 const DATE_FORMAT = 'yyyy-MM-dd';
 
 function defaults(): UrlState {
-  return { contractYear: DEFAULT_CONTRACT_YEAR, viewMode: 'week', date: new Date(), rateComponent: 'total' };
+  return { contractYear: null, viewMode: 'week', date: new Date(), rateComponent: 'total' };
 }
 
 /** A real calendar date in this century, or undefined (2026-02-31 is not a date) */
@@ -38,7 +39,7 @@ export function readUrlState(search: string = window.location.search): UrlState 
   const params = new URLSearchParams(search);
   const fallback = defaults();
   return {
-    contractYear: AVAILABLE_CONTRACT_YEARS.find((year) => String(year) === params.get('contract')) ?? fallback.contractYear,
+    contractYear: parseContractYear(params.get('contract')),
     viewMode: VIEW_MODES.find((mode) => mode === params.get('view')) ?? fallback.viewMode,
     date: parseDate(params.get('date')) ?? fallback.date,
     rateComponent: RATE_COMPONENTS.find((component) => component === params.get('rate')) ?? fallback.rateComponent,
