@@ -31,15 +31,15 @@ export default function MonthViewV2({ rates, year, month, onDayClick, design = '
   }
 
   return (
-    <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm`}
+    <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm pc:shadow-none`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-4 py-3 sm:px-8 sm:py-6 border-b" style={{
+      <div className="px-4 py-3 sm:px-8 sm:py-6 pc:px-4 pc:py-3 border-b" style={{
         borderColor: designSystem.colors.border,
         backgroundColor: designSystem.colors.surface
       }}>
         <div className="flex items-center justify-between sm:justify-start gap-3">
-          <h2 className="text-xl sm:text-3xl font-bold" style={{ color: designSystem.colors.text.primary }}>
+          <h2 className="text-xl sm:text-3xl pc:text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
             {format(new Date(year, month - 1), 'MMMM yyyy')}
           </h2>
           {datePickerComponent}
@@ -53,7 +53,7 @@ export default function MonthViewV2({ rates, year, month, onDayClick, design = '
           {dayNames.map((day, i) => (
             <div
               key={day}
-              className={`py-2 sm:py-3 text-center border-r last:border-r-0 ${designSystem.typography.label}`}
+              className={`py-2 sm:py-3 pc:py-1 text-center border-r last:border-r-0 ${designSystem.typography.label} pc:text-base pc:leading-5 pc:font-normal pc:tracking-normal`}
               style={{
                 borderColor: designSystem.colors.borderLight,
                 color: i === 0 || i === 6 ? designSystem.colors.weekend.text : designSystem.colors.text.secondary
@@ -188,10 +188,10 @@ function DayCell({ daySummary, onClick, design, rateComponent }: DayCellProps) {
     >
       {!showBarChart ? (
         // Normal view
-        <div className="h-full flex flex-col items-center sm:items-stretch p-1 sm:p-2">
+        <div className="h-full flex flex-col items-center sm:items-stretch p-1 sm:p-2 pc:px-2 pc:py-1">
           {/* Day number */}
           <div
-            className="text-xs sm:text-xl lg:text-3xl font-medium sm:font-extrabold"
+            className="text-xs sm:text-xl lg:text-3xl font-medium sm:font-extrabold pc:text-base pc:font-normal"
             style={{ color: designSystem.colors.text.primary }}
           >
             {dayNumber}
@@ -209,13 +209,13 @@ function DayCell({ daySummary, onClick, design, rateComponent }: DayCellProps) {
 
           {/* Rate range */}
           <div className="hidden sm:flex flex-1 flex-col justify-center items-start">
-            <div className="text-xs leading-tight"
+            <div className="text-xs leading-tight pc:text-base pc:leading-5"
                  style={{ color: designSystem.colors.text.primary }}>
               {toCents(minRate).toFixed(1)}-{toCents(maxRate).toFixed(1)}¢
             </div>
 
             {/* Best export hour */}
-            <div className="text-xs mt-0.5"
+            <div className="text-xs mt-0.5 pc:m-0 pc:text-base pc:leading-5"
                  style={{ color: designSystem.colors.text.tertiary }}>
               {formatPeakHour(bestExportHour)}
             </div>

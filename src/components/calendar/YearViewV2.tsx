@@ -29,7 +29,7 @@ export default function YearViewV2({ rates, year, onMonthClick, onDateClick, des
 
   if (monthSummaries.length === 0) {
     return (
-      <div className={`${designSystem.borders.radius} p-12 text-center shadow-sm`}
+      <div className={`${designSystem.borders.radius} p-12 text-center shadow-sm pc:shadow-none`}
            style={{ backgroundColor: designSystem.colors.surface, borderColor: designSystem.colors.border }}>
         <p style={{ color: designSystem.colors.text.tertiary }}>No data available for {year}.</p>
       </div>
@@ -37,18 +37,18 @@ export default function YearViewV2({ rates, year, onMonthClick, onDateClick, des
   }
 
   return (
-    <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm`}
+    <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm pc:shadow-none`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-4 py-3 sm:px-8 sm:py-6 border-b" style={{ borderColor: designSystem.colors.border }}>
+      <div className="px-4 py-3 sm:px-8 sm:py-6 pc:px-4 pc:py-3 border-b" style={{ borderColor: designSystem.colors.border }}>
         <div className="flex items-center justify-between sm:justify-start gap-3">
-          <h2 className="text-2xl sm:text-4xl font-bold" style={{ color: designSystem.colors.text.primary }}>{year}</h2>
+          <h2 className="text-2xl sm:text-4xl pc:text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>{year}</h2>
           {datePickerComponent}
         </div>
       </div>
 
       {/* Month grid - 3 columns on phones, 4 on wider screens */}
-      <div className="p-2 sm:p-8 grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+      <div className="p-2 sm:p-8 grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 pc:p-0 pc:gap-0 pc:grid-cols-4">
         {monthSummaries.map(month => (
           <MonthCard
             key={month.month}
@@ -83,10 +83,10 @@ function MonthCard({ summary, onClick, design }: MonthCardProps) {
 
   return (
     <div
-      className={`${designSystem.borders.radius} p-2.5 sm:p-5 cursor-pointer transition-all hover:shadow-lg`}
+      className={`${designSystem.borders.radius} p-2.5 sm:p-5 pc:px-4 pc:py-3 border-2 pc:border pc:-ml-px pc:-mt-px relative pc:hover:z-10 cursor-pointer transition-all hover:shadow-lg pc:hover:shadow-none`}
       style={{
         backgroundColor: designSystem.colors.surface,
-        border: `2px solid ${designSystem.colors.border}`,
+        borderColor: designSystem.colors.border,
       }}
       onClick={onClick}
       onMouseEnter={(e) => {
@@ -109,43 +109,43 @@ function MonthCard({ summary, onClick, design }: MonthCardProps) {
         </div>
       </div>
 
-      <h3 className="hidden sm:block text-lg font-bold mb-4" style={{ color: designSystem.colors.text.primary }}>
+      <h3 className="hidden sm:block text-lg font-bold mb-4 pc:mb-2" style={{ color: designSystem.colors.text.primary }}>
         {monthName}
       </h3>
 
-      <div className="hidden sm:block space-y-3 text-sm">
+      <div className="hidden sm:block space-y-3 text-sm pc:space-y-0 pc:text-base pc:leading-5">
         <div className="flex justify-between items-baseline">
           <span style={{ color: designSystem.colors.text.secondary }}>Days</span>
-          <span className="font-bold tabular-nums" style={{ color: designSystem.colors.text.primary }}>
+          <span className="font-bold pc:font-normal tabular-nums" style={{ color: designSystem.colors.text.primary }}>
             {dayCount}
           </span>
         </div>
 
         <div className="flex justify-between items-baseline">
           <span style={{ color: designSystem.colors.text.secondary }}>Avg Low</span>
-          <span className="font-bold tabular-nums" style={{ color: '#8B5CF6' }}>
+          <span className="font-bold pc:font-normal tabular-nums" style={{ color: '#8B5CF6' }}>
             {toCents(avgDailyMin).toFixed(1)}¢
           </span>
         </div>
 
         <div className="flex justify-between items-baseline">
           <span style={{ color: designSystem.colors.text.secondary }}>Avg High</span>
-          <span className="font-bold tabular-nums" style={{ color: '#EAB308' }}>
+          <span className="font-bold pc:font-normal tabular-nums" style={{ color: '#EAB308' }}>
             {toCents(avgDailyMax).toFixed(1)}¢
           </span>
         </div>
 
-        <div className="pt-3 border-t flex justify-between items-baseline"
+        <div className="pt-3 pc:pt-0 border-t flex justify-between items-baseline"
              style={{ borderColor: designSystem.colors.borderLight }}>
-          <span className="font-medium" style={{ color: designSystem.colors.text.secondary }}>Overall</span>
-          <span className="font-bold text-base tabular-nums" style={{ color: designSystem.colors.text.primary }}>
+          <span className="font-medium pc:font-normal" style={{ color: designSystem.colors.text.secondary }}>Overall</span>
+          <span className="font-bold pc:font-normal text-base tabular-nums" style={{ color: designSystem.colors.text.primary }}>
             {toCents(overallAvg).toFixed(1)}¢
           </span>
         </div>
       </div>
 
       {/* Visual indicator */}
-      <div className={`hidden sm:block mt-4 h-2 ${designSystem.borders.radius}`} style={{
+      <div className={`hidden sm:block pc:hidden mt-4 h-2 ${designSystem.borders.radius}`} style={{
         background: 'linear-gradient(to right, #8B5CF6, #14B8A6, #EAB308)'
       }}></div>
     </div>

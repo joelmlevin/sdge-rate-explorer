@@ -137,7 +137,7 @@ export default function CalendarExplorerV2() {
     color: active ? '#FFFFFF' : designSystem.colors.text.primary,
     border: `${designSystem.borders.width} solid ${active ? designSystem.colors.accent : designSystem.colors.border}`,
   });
-  const buttonClass = `min-h-11 sm:min-h-0 px-3 sm:px-4 py-2 ${designSystem.borders.radius} text-sm font-medium transition-all cursor-pointer`;
+  const buttonClass = `min-h-11 sm:min-h-0 px-3 sm:px-4 py-2 ${designSystem.borders.radius} text-sm font-medium transition-all cursor-pointer pc:h-7 pc:min-w-0 pc:px-3 pc:py-0 pc:-ml-px pc:first:ml-0 pc:text-[13px] pc:font-normal pc:border-black!`;
 
   const datePicker = (
     <QuickDatePicker
@@ -149,11 +149,11 @@ export default function CalendarExplorerV2() {
 
   return (
     <div className="flex-1 flex flex-col" style={{ backgroundColor: designSystem.colors.background }}>
-      <div className="w-full max-w-[1600px] mx-auto px-2 py-3 sm:px-6 sm:py-8">
+      <div className="w-full max-w-[1600px] pc:max-w-none mx-auto px-2 py-3 sm:px-6 sm:py-8 pc:p-0">
         {/* Controls. Phones: view tabs on one row, then arrows + rate selector.
             Wider screens: tabs left, arrows right, rate selector below them. */}
-        <div className="mb-3 sm:mb-8 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-          <div className="flex gap-1.5 sm:gap-2 w-full sm:w-auto">
+        <div className="mb-3 sm:mb-8 flex flex-wrap items-center justify-between gap-2 sm:gap-3 pc:m-0 pc:gap-0 pc:px-4 pc:py-2 pc:border-b pc:border-black pc:bg-white">
+          <div className="flex gap-1.5 sm:gap-2 pc:gap-0 w-full sm:w-auto">
             {VIEW_MODES.map((mode) => (
               <button
                 key={mode}
@@ -168,7 +168,7 @@ export default function CalendarExplorerV2() {
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 pc:gap-0 pc:ml-auto">
             <button type="button" onClick={() => step(-1)} aria-label={`Previous ${viewMode}`}
                     className={`min-w-11 hover:opacity-80 ${buttonClass}`} style={buttonStyle(false)}>
               ←<span className="hidden sm:inline"> Previous</span>
@@ -182,7 +182,7 @@ export default function CalendarExplorerV2() {
             </button>
           </div>
 
-          <div className="sm:w-full flex justify-end">
+          <div className="sm:w-full pc:w-auto pc:ml-3 flex justify-end">
             {/* 16px text on phones: iOS zooms the page when a smaller select is focused */}
             <select
               value={rateComponent}
@@ -200,13 +200,13 @@ export default function CalendarExplorerV2() {
         </div>
 
         {error && (
-          <div role="alert" className="mb-3 sm:mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+          <div role="alert" className="mb-3 sm:mb-6 pc:m-0 rounded-xl pc:rounded-none border border-red-200 bg-red-50 p-4 text-sm text-red-900">
             {error}. Still showing the previously loaded contract year.
           </div>
         )}
 
         {suggestedDate && !isLoading && parsedRange && (
-          <div className="mb-3 sm:mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <div className="mb-3 sm:mb-6 pc:m-0 rounded-xl pc:rounded-none border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="font-semibold">
@@ -228,7 +228,7 @@ export default function CalendarExplorerV2() {
         )}
 
         {isPastGuarantee && !suggestedDate && (
-          <p className="mb-3 sm:mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900">
+          <p className="mb-3 sm:mb-6 pc:m-0 rounded-xl pc:rounded-none border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900">
             SDG&E guarantees export prices for nine years from your permission-to-operate date.
             Prices after that are illustrative only, and the dates shown here may fall after yours ends.
           </p>

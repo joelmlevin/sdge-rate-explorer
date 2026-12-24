@@ -75,7 +75,7 @@ export const designs: Record<DesignVariant, DesignSystem> = {
       sectionGap: 'gap-6',
     },
     borders: {
-      radius: 'rounded-lg',
+      radius: 'rounded-lg pc:rounded-none',
       width: '1px',
     },
   },

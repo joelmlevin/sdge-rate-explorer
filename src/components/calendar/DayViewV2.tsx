@@ -53,33 +53,33 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
     ?? hourlyRates.find(h => h.hour === bestExportHour)!;
 
   return (
-    <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm`}
+    <div className={`${designSystem.borders.radius} overflow-hidden shadow-sm pc:shadow-none`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-4 py-3 sm:px-8 sm:py-6 border-b" style={{ borderColor: designSystem.colors.border }}>
-        <div className="flex items-center justify-between sm:justify-start gap-3 mb-2 sm:mb-3">
-          <h2 className="text-xl sm:text-3xl font-bold" style={{ color: designSystem.colors.text.primary }}>
+      <div className="px-4 py-3 sm:px-8 sm:py-6 pc:px-4 pc:py-3 border-b" style={{ borderColor: designSystem.colors.border }}>
+        <div className="flex items-center justify-between sm:justify-start gap-3 mb-2 sm:mb-3 pc:mb-2">
+          <h2 className="text-xl sm:text-3xl pc:text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
             <span className="sm:hidden">{format(date, 'EEE, MMM d, yyyy')}</span>
             <span className="hidden sm:inline">{format(date, 'EEEE, MMMM d, yyyy')}</span>
           </h2>
           {datePickerComponent}
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-8 text-sm">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-8 text-sm pc:gap-5 pc:text-base">
           <div>
             <span style={{ color: designSystem.colors.text.secondary }}>Average: </span>
-            <span className="font-bold tabular-nums" style={{ color: designSystem.colors.text.primary }}>
+            <span className="font-bold pc:font-normal tabular-nums" style={{ color: designSystem.colors.text.primary }}>
               {toCents(avgRate).toFixed(2)}¢/kWh
             </span>
           </div>
           <div>
             <span style={{ color: designSystem.colors.text.secondary }}>Range: </span>
-            <span className="font-bold tabular-nums" style={{ color: designSystem.colors.text.primary }}>
+            <span className="font-bold pc:font-normal tabular-nums" style={{ color: designSystem.colors.text.primary }}>
               {toCents(minRate).toFixed(2)} - {toCents(maxRate).toFixed(2)}¢/kWh
             </span>
           </div>
           <div>
             <span style={{ color: designSystem.colors.text.secondary }}>Best export: </span>
-            <span className="font-bold" style={{ color: '#10B981' }}>
+            <span className="font-bold pc:font-normal" style={{ color: '#10B981' }}>
               {formatHour(bestExportHour)}
             </span>
           </div>
@@ -87,18 +87,18 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
       </div>
 
       {/* Bar chart */}
-      <div className="px-3 py-5 sm:p-8">
-        <div className="flex gap-1 sm:gap-4">
+      <div className="px-3 py-5 sm:p-8 pc:px-4 pc:pt-4 pc:pb-4">
+        <div className="flex gap-1 sm:gap-4 pc:gap-1">
           {/* Y-axis labels and ticks */}
           <div className="flex flex-col justify-between" style={{ height: '320px', paddingBottom: '24px' }}>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium tabular-nums" style={{ color: designSystem.colors.text.secondary }}>
+              <span className="text-sm font-medium pc:text-base pc:font-normal tabular-nums" style={{ color: designSystem.colors.text.secondary }}>
                 {toCents(yMax).toFixed(2)}¢
               </span>
               <div style={{ width: '8px', height: '1px', backgroundColor: designSystem.colors.border }}></div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium tabular-nums" style={{ color: designSystem.colors.text.secondary }}>
+              <span className="text-sm font-medium pc:text-base pc:font-normal tabular-nums" style={{ color: designSystem.colors.text.secondary }}>
                 {toCents(yMin).toFixed(2)}¢
               </span>
               <div style={{ width: '8px', height: '1px', backgroundColor: designSystem.colors.border }}></div>
@@ -107,7 +107,7 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
 
           {/* Chart area */}
           <div className="flex-1 min-w-0">
-            <div className="flex gap-0.5 sm:gap-1 lg:gap-2 items-end h-80">
+            <div className="flex gap-0.5 sm:gap-1 lg:gap-2 pc:gap-px items-end h-80">
               {hourlyRates.map((hourData) => {
                 const { hour, totalRate, generationRate, deliveryRate } = hourData;
                 const isBest = hour === bestExportHour;
@@ -120,7 +120,7 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
                     {/* Bar */}
                     <div className="w-full flex items-end" style={{ height: '300px' }}>
                       <div
-                        className={`w-full transition-all rounded-t-sm lg:rounded-lg relative ${hour === detail.hour ? 'pointer-coarse:ring-2 ring-gray-900' : ''}`}
+                        className={`w-full transition-all rounded-t-sm lg:rounded-lg pc:rounded-none relative ${hour === detail.hour ? 'pointer-coarse:ring-2 ring-gray-900' : ''}`}
                         style={{
                           height: `${barHeight}%`,
                           backgroundColor: isBest ? '#10B981' : designSystem.colors.accent,
@@ -129,7 +129,7 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
                       >
                         {/* Hover tooltip - with white background for readability */}
                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20">
-                          <div className="text-xs whitespace-nowrap shadow-2xl" style={{ backgroundColor: 'rgba(255, 255, 255, 0.75)', borderRadius: '12px', padding: '9px 13px' }}>
+                          <div className="text-xs whitespace-nowrap" style={{ backgroundColor: '#FFFFFF', padding: '8px 11px', border: '1px solid #000000' }}>
                             <div className="font-bold mb-1.5 text-gray-900">{formatHour(hour)}</div>
                             <div className="font-bold text-base text-gray-900">{toCents(displayRate).toFixed(2)}¢/kWh</div>
                             <div className="text-[10px] text-gray-600 mt-2 pt-2 border-t border-gray-300 space-y-0.5">
@@ -143,7 +143,7 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
                     </div>
 
                     {/* Hour label - increased from text-[10px] to text-sm */}
-                    <div className={`mt-2 text-xs lg:text-sm font-medium tabular-nums whitespace-nowrap ${hour % 3 === 0 ? '' : 'invisible lg:visible'}`}
+                    <div className={`mt-2 text-xs lg:text-sm font-medium pc:mt-0.5 lg:pc:text-base pc:font-normal tabular-nums whitespace-nowrap ${hour % 3 === 0 ? '' : 'invisible lg:visible'}`}
                          style={{ color: isBest ? '#10B981' : designSystem.colors.text.tertiary }}>
                       {formatHourCompact(hour)}
                     </div>

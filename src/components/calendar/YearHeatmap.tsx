@@ -80,7 +80,7 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
 
   if (dates.length === 0) {
     return (
-      <div className="p-4 sm:p-8">
+      <div className="p-4 sm:p-8 pc:px-4 pc:py-4">
         <p style={{ color: designSystem.colors.text.tertiary }}>
           No data available for {year} heatmap
         </p>
@@ -115,8 +115,8 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
   const legendGradient = [0, 0.5, 1].map(colorAt).join(', ');
 
   return (
-    <div className="p-4 sm:p-8">
-      <h3 className="mb-3 sm:mb-4 text-lg sm:text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
+    <div className="p-4 sm:p-8 pc:px-4 pc:py-4">
+      <h3 className="mb-3 sm:mb-4 text-lg sm:text-2xl pc:text-lg font-bold" style={{ color: designSystem.colors.text.primary }}>
         Hourly Rate Heatmap
       </h3>
 
@@ -152,7 +152,7 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
               height={24}
               role="img"
               aria-label={`Export rate for every hour of ${year}`}
-              className="block w-full h-60 cursor-pointer touch-pan-y [image-rendering:pixelated]"
+              className="block w-full h-60 pc:h-48 cursor-pointer touch-pan-y [image-rendering:pixelated]"
               onPointerDown={handlePointer}
               onPointerMove={handlePointer}
               onPointerLeave={() => setHovered(null)}
@@ -209,7 +209,7 @@ export default function YearHeatmap({ rates, year, design = 'minimal', rateCompo
       {/* Hover tooltip */}
       {hovered && (
         <div
-          className="fixed pointer-events-none z-50 px-3 py-2 rounded-lg shadow-xl bg-white/95 border border-black/10"
+          className="fixed pointer-events-none z-50 px-3 py-2 bg-white border border-black"
           style={{
             top: hovered.y - 40,
             ...(hovered.x > window.innerWidth - 200
