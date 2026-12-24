@@ -7,7 +7,16 @@ export default function Footer() {
     <footer className="mt-auto border-t border-black">
       <div className="px-4 py-3">
         <p className="mb-2 text-center text-xs text-gray-500">
-          Rates are SDG&E's published export prices. If San Diego Community Power or Clean Energy Alliance
+          Rates are SDG&E's published{' '}
+          <a
+            href="https://www.sdge.com/solar/solar-billing-plan/export-pricing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#0000ee] underline"
+          >
+            export prices
+          </a>
+          . If San Diego Community Power or Clean Energy Alliance
           supplies your electricity, they set your generation credit, so your total may differ from the one shown here.
         </p>
         <div className="flex flex-wrap items-center justify-center text-sm sm:text-base text-gray-600">

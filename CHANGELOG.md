@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Look**: plain and dense at every size, with one toolbar, square corners, black rules and regular-weight numbers
 - **Phones and tablets**: all four views fit the screen without sideways scrolling, and tapping an hour shows the details that desktop shows on hover
+- **Phone height**: the week grid sizes its rows to the screen, so most phones show all 24 hours without scrolling; the date is now part of the controls and opens the date picker
 - **Year heatmap**: drawn on a canvas that fills the available width
 - **Speed**: rates are indexed by date, so the year view opens faster
 - Removed React Router (the app has a single page)

@@ -10,12 +10,15 @@ interface QuickDatePickerProps {
   currentDate: Date;
   availableRange: { min: Date; max: Date } | null;
   onDateChange: (date: Date) => void;
+  /** Show this text as the trigger instead of a small "Change Date" button */
+  label?: string;
 }
 
 export default function QuickDatePicker({
   currentDate,
   availableRange,
   onDateChange,
+  label,
 }: QuickDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
@@ -127,10 +130,12 @@ export default function QuickDatePicker({
       {/* Trigger button */}
       <button
         onClick={handleToggle}
-        className="shrink-0 whitespace-nowrap h-9 pc:h-7 px-2.5 text-[13px] border border-black bg-white text-black hover:bg-gray-100"
+        className={`whitespace-nowrap border border-black bg-white text-black hover:bg-gray-100 ${
+          label ? 'w-full h-10 text-base font-bold tracking-tight' : 'shrink-0 h-9 pc:h-7 px-2.5 text-[13px]'
+        }`}
         title="Change date"
       >
-        Change Date
+        {label ?? 'Change Date'}
       </button>
 
       {/* Modal */}

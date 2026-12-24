@@ -33,16 +33,16 @@ export default function ContractYearSelector({
         onClick={() => !isLoading && setIsOpen(!isOpen)}
         disabled={isLoading}
         className={`
-          flex items-center gap-2 sm:gap-3 px-3 py-1 whitespace-nowrap border
+          flex items-center gap-2 sm:gap-3 px-2 py-0.5 sm:px-3 sm:py-1 whitespace-nowrap border
           ${isLoading ? 'bg-gray-100 border-gray-300 cursor-not-allowed' : 'bg-white border-black hover:bg-gray-100'}
           transition-all duration-200
         `}
       >
         <div className="flex flex-col items-start">
-          <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+          <span className="text-[10px] leading-3.5 sm:text-xs font-medium text-gray-500 uppercase tracking-wide">
             Contract Year
           </span>
-          <span className="text-base text-gray-900">
+          <span className="text-sm sm:text-base text-gray-900">
             {CONTRACT_YEAR_INFO[currentYear].label}
           </span>
         </div>

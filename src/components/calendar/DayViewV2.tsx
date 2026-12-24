@@ -56,11 +56,10 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
     <div className={`${designSystem.borders.radius} overflow-hidden`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-4 py-2.5 sm:py-3 border-b" style={{ borderColor: designSystem.colors.border }}>
-        <div className="flex items-center justify-between sm:justify-start gap-3 mb-1.5 sm:mb-2">
-          <h2 className="text-xl sm:text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
-            <span className="sm:hidden">{format(date, 'EEE, MMM d, yyyy')}</span>
-            <span className="hidden sm:inline">{format(date, 'EEEE, MMMM d, yyyy')}</span>
+      <div className="px-4 py-2 sm:py-3 border-b" style={{ borderColor: designSystem.colors.border }}>
+        <div className="hidden sm:flex items-center gap-3 mb-2">
+          <h2 className="text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
+            {format(date, 'EEEE, MMMM d, yyyy')}
           </h2>
           {datePickerComponent}
         </div>
@@ -90,7 +89,7 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
       <div className="p-4">
         <div className="flex gap-1">
           {/* Y-axis labels and ticks */}
-          <div className="flex flex-col justify-between" style={{ height: '320px', paddingBottom: '24px' }}>
+          <div className="flex flex-col justify-between" style={{ height: 'var(--day-chart)', paddingBottom: '20px' }}>
             <div className="flex items-center gap-2">
               <span className="text-sm sm:text-base tabular-nums" style={{ color: designSystem.colors.text.secondary }}>
                 {toCents(yMax).toFixed(2)}¢
@@ -107,7 +106,7 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
 
           {/* Chart area */}
           <div className="flex-1 min-w-0">
-            <div className="flex gap-px items-end h-80">
+            <div className="flex gap-px items-end h-(--day-chart)">
               {hourlyRates.map((hourData) => {
                 const { hour, totalRate, generationRate, deliveryRate } = hourData;
                 const isBest = hour === bestExportHour;
@@ -118,7 +117,7 @@ export default function DayViewV2({ rates, date, design = 'minimal', rateCompone
                   <div key={hour} className="flex-1 min-w-0 flex flex-col items-center group"
                        onClick={() => setTappedHour(hour)}>
                     {/* Bar */}
-                    <div className="w-full flex items-end" style={{ height: '300px' }}>
+                    <div className="w-full flex items-end" style={{ height: 'calc(var(--day-chart) - 20px)' }}>
                       <div
                         className={`w-full transition-all relative ${hour === detail.hour ? 'pointer-coarse:ring-2 ring-gray-900' : ''}`}
                         style={{

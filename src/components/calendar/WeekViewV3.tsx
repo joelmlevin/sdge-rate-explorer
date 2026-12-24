@@ -59,10 +59,10 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
     <div className={`${designSystem.borders.radius} overflow-clip`}
          style={{ backgroundColor: designSystem.colors.surface }}>
       {/* Header */}
-      <div className="px-4 py-2.5 sm:py-3 border-b" style={{ borderColor: designSystem.colors.border }}>
+      <div className="hidden sm:block px-4 py-3 border-b" style={{ borderColor: designSystem.colors.border }}>
         <div className="flex items-center justify-between sm:justify-start gap-3">
-          <h2 className="text-xl sm:text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
-            <span className="hidden sm:inline">Week of </span>{format(weekStart, 'MMM d')} - {format(weekEnd, 'MMM d, yyyy')}
+          <h2 className="text-2xl font-bold" style={{ color: designSystem.colors.text.primary }}>
+            Week of {format(weekStart, 'MMM d')} - {format(weekEnd, 'MMM d, yyyy')}
           </h2>
           {datePickerComponent}
         </div>
@@ -81,7 +81,7 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
           {columns.map(day => (
             <div
               key={`header-${day.date}`}
-              className="sticky top-0 z-10 text-center py-1 cursor-pointer"
+              className="sticky top-0 z-10 text-center py-0.5 sm:py-1 cursor-pointer"
               style={{
                 backgroundColor: day.isWeekend ? designSystem.colors.weekend.bg : designSystem.colors.background,
                 borderLeft: `1px solid ${designSystem.colors.borderLight}`,
@@ -90,8 +90,8 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
               }}
               onClick={() => onDayClick?.(day.dateObj)}
             >
-              <div className="text-sm sm:text-base leading-5 sm:leading-5">{format(day.dateObj, 'EEE')}</div>
-              <div className="text-sm sm:text-base leading-5 sm:leading-5 whitespace-nowrap" style={{ color: designSystem.colors.text.secondary }}>
+              <div className="text-sm sm:text-base leading-4.5 sm:leading-5">{format(day.dateObj, 'EEE')}</div>
+              <div className="text-sm sm:text-base leading-4.5 sm:leading-5 whitespace-nowrap" style={{ color: designSystem.colors.text.secondary }}>
                 <span className="hidden sm:inline">{format(day.dateObj, 'MMM ')}</span>{format(day.dateObj, 'd')}
               </div>
             </div>
@@ -102,7 +102,7 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
             <Fragment key={hour}>
               {/* Hour label */}
               <div
-                className="flex items-center justify-center h-7 sm:h-9 text-xs sm:text-base"
+                className="flex items-center justify-center h-(--hour-row) text-[11px] sm:text-base"
                 style={{
                   backgroundColor: designSystem.colors.background,
                   borderRight: `1px solid ${designSystem.colors.borderLight}`,
@@ -122,7 +122,7 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
                   return (
                     <div
                       key={`${day.date}-${hour}`}
-                      className="h-7 sm:h-9"
+                      className="h-(--hour-row)"
                       style={{
                         backgroundColor: designSystem.colors.background,
                         borderLeft: `1px solid ${designSystem.colors.borderLight}`,
@@ -142,7 +142,7 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
                 return (
                   <div
                     key={`${day.date}-${hour}`}
-                    className={`flex items-center justify-center h-7 sm:h-9 text-sm max-[359px]:text-xs sm:text-base tabular-nums cursor-pointer hover:ring-2 hover:ring-inset hover:ring-blue-500 group relative ${isTapped ? 'pointer-coarse:ring-3 pointer-coarse:ring-inset pointer-coarse:ring-gray-900' : ''}`}
+                    className={`flex items-center justify-center h-(--hour-row) text-(length:--hour-text) leading-none tabular-nums cursor-pointer hover:ring-2 hover:ring-inset hover:ring-blue-500 group relative ${isTapped ? 'pointer-coarse:ring-3 pointer-coarse:ring-inset pointer-coarse:ring-gray-900' : ''}`}
                     onClick={() => setTapped({ date: day.date, hour })}
                     style={{
                       backgroundColor: bgColor,
@@ -176,28 +176,22 @@ export default function WeekViewV3({ rates, date, design = 'minimal', rateCompon
       </div>
 
       {/* Details of the tapped hour (touch screens) */}
-      <div className="hidden pointer-coarse:flex sticky bottom-0 z-10 items-center justify-between gap-3 min-h-14 px-4 py-2 border-t border-black text-sm" aria-live="polite"
+      <div className="hidden pointer-coarse:flex sticky bottom-0 z-10 items-center justify-between gap-3 min-h-12 px-4 py-0.5 border-t border-black text-sm max-[359px]:text-xs" aria-live="polite"
            style={{ backgroundColor: designSystem.colors.surface, color: designSystem.colors.text.secondary }}>
         {tappedDay && tappedRate ? (
-          <>
-            <div className="tabular-nums">
+          <div className="flex-1 flex items-center justify-between gap-3 tabular-nums">
               <div>
                 <span className="font-bold" style={{ color: designSystem.colors.text.primary }}>
                   {toCents(getComponentRate(tappedRate, rateComponent)).toFixed(2)}¢
                 </span>
                 {' '}{format(tappedDay.dateObj, 'EEE, MMM d')}, {formatHour(tappedRate.hour)}
               </div>
-              <div className="text-xs">
+              <div className="text-xs max-[359px]:text-[11px] whitespace-nowrap">
                 Gen {toCents(tappedRate.generationRate).toFixed(2)}¢ + Del {toCents(tappedRate.deliveryRate).toFixed(2)}¢
               </div>
-            </div>
-            <button type="button" onClick={() => onDayClick?.(tappedDay.dateObj)}
-                    className="shrink-0 min-h-11 pl-3 text-[#0000ee] underline">
-              Open day
-            </button>
-          </>
+          </div>
         ) : (
-          <span>Tap an hour for details, or a day name to open that day.</span>
+          <span>Tap an hour for details, or a day to open it.</span>
         )}
       </div>
 

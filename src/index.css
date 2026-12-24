@@ -10,6 +10,24 @@
   }
 }
 
+/* Height of one hour in the week grid. On phones, 24 of them fill whatever the screen
+   has left below the controls and above the tapped-hour bar (together 15.125rem), so a
+   whole week shows without scrolling. The lower limit keeps the numbers readable, which
+   means the shortest phones still scroll a little. svh is the height with the browser's
+   own bars showing. */
+:root {
+  --hour-row: clamp(1rem, (100svh - 15.125rem) / 24, 1.75rem);
+  --day-chart: clamp(12rem, 100svh - 21.5rem, 22rem);
+  --hour-text: clamp(0.6875rem, min(var(--hour-row) * 0.68, 3.75vw), 0.875rem);
+}
+@media (width >= 40rem) {
+  :root {
+    --hour-row: 2.25rem;
+    --hour-text: 1rem;
+    --day-chart: 20rem;
+  }
+}
+
 /* Custom styles for the app */
 body {
   margin: 0;
