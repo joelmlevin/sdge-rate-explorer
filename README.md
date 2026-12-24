@@ -12,7 +12,7 @@ Visualize San Diego Gas & Electric (SDG&E) solar **export (buyback) rates** by h
 - **Day / Week / Month / Year views** — color-coded hourly rates
 - **Month-by-hour year grid** — every rate of a year on one screen, for weekdays or weekends and holidays
 - **Contract-year comparison** — how any two contract years differ by month and hour (link under the Year grid)
-- **Export credit check** — from a few bill figures, how much more generation and delivery credit you can use before your true-up (`?page=credits`); nothing you type leaves the browser
+- **How much export credit can you use?** — two figures from a bill show which kind of credit (generation or delivery) still helps, and which listed prices may not be usable
 - **Rate-component toggle** — Total, Generation, or Delivery (Total by default)
 - **Shareable links** — the page address remembers the contract year, view, date and rate component (e.g. `?contract=2026&view=month&date=2026-08-12`)
 - Best-hour highlighting, with details on hover (or on tap, on phones and tablets)

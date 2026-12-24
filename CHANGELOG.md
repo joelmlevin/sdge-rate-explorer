@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed React Router (the app has a single page)
 
 ### Added
-- **How much export credit can you use?**: a page (`?page=credits`) that compares credit with charges on the generation and delivery sides, from figures on a bill, and says whether exporting more is likely to pay. Nothing typed there is stored or sent
+- **How much export credit can you use?**: a page, linked from the intro and the footer, that uses two figures from a bill to show which kind of credit (generation or delivery) still helps
 - **Month-by-hour grid** in the Year view: the whole year's rates in one 12 × 24 table, with a weekday / weekend & holiday switch
 - **Links that remember the view**: contract year, view, date and rate component are kept in the page address, so a bookmark or shared link opens the same thing
 - **Compare contract years**: choose any two, from a link under the Year grid, to see how their rates differ by month and hour
