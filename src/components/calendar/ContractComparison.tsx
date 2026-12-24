@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import type { RateComponent } from '../../types';
 import { AVAILABLE_CONTRACT_YEARS, type ContractYear } from '../../config/contractYears';
 import { loadSchedules } from '../../services/dataService';
-import { useRateStore } from '../../store/useRateStore';
+import { useContractYear } from '../../store/useRateStore';
 import { designs } from '../../styles/designs';
 import type { AnchoredScale } from '../../utils/anchoredScale';
 import { getComponentRate } from '../../utils/calendarUtils';
@@ -70,7 +70,7 @@ type Loaded = Map<number, YearSchedule> | 'failed';
 
 function Comparison({ year, rateComponent, onMonthClick }: ContractComparisonProps) {
   const { colors } = designs.minimal;
-  const currentContract = useRateStore((state) => state.contractYear);
+  const currentContract = useContractYear();
   // Until chosen here, the first follows the contract year at the top of the page
   const [chosenFirst, setChosenFirst] = useState<ContractYear | null>(null);
   const [chosenSecond, setChosenSecond] = useState<ContractYear | null>(null);

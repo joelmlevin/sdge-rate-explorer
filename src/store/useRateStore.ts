@@ -7,6 +7,7 @@ import { create } from 'zustand';
 import type { RateEntry, RateFilters } from '../types';
 import { loadRates, filterRates } from '../services/dataService';
 import { readUrlState } from '../utils/urlState';
+import { recallContractYear, rememberContractYear } from '../utils/rememberedYear';
 import type { ContractYear } from '../config/contractYears';
 
 interface RateStore {
@@ -15,7 +16,8 @@ interface RateStore {
   filteredRates: RateEntry[];
   isLoading: boolean;
   error: string | null;
-  contractYear: ContractYear;
+  /** Null until the visitor chooses one, if neither the address nor an earlier visit named it */
+  contractYear: ContractYear | null;
 
   // Filter state
   filters: RateFilters;
@@ -43,13 +45,15 @@ export const useRateStore = create<RateStore>((set, get) => ({
   filteredRates: [],
   isLoading: false,
   error: null,
-  contractYear: readUrlState().contractYear,
+  contractYear: readUrlState().contractYear ?? recallContractYear(),
   filters: defaultFilters,
 
   // Load data for a specific contract year
   loadData: async (year?: ContractYear) => {
     const contractYear = year ?? get().contractYear;
-    set({ isLoading: true, error: null });
+    if (contractYear === null) return;
+    // While other prices are on screen, contractYear stays theirs until the new ones arrive
+    set({ isLoading: true, error: null, ...(get().allRates.length === 0 && { contractYear }) });
 
     try {
       const rates = await loadRates(contractYear);
@@ -90,8 +94,18 @@ export const useRateStore = create<RateStore>((set, get) => ({
     });
   },
 
-  // Switch to a different contract year
+  // The visitor chose this contract year. It is remembered even if it is already on screen,
+  // which it can be because of a shared link, and even if it then fails to load.
   switchContractYear: async (year: ContractYear) => {
+    rememberContractYear(year);
+    if (year === get().contractYear && get().allRates.length > 0) return;
     await get().loadData(year);
   },
 }));
+
+/** The contract year, for the parts of the page that are only shown once it is known */
+export function useContractYear(): ContractYear {
+  const contractYear = useRateStore((state) => state.contractYear);
+  if (contractYear === null) throw new Error('No contract year has been chosen');
+  return contractYear;
+}

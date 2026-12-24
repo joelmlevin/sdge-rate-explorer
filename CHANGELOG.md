@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contract year switch**: a failed load now shows an error; choosing the current year closes the menu
 
 ### Changed
+- **Contract year**: the site asks for it on the first visit, instead of silently starting with 2025, and loads no prices before that. The choice is remembered in the browser and is always in the page address; links without a contract year ask, then open the view they name
 - **Look**: plain and dense at every size, with one toolbar, square corners, black rules and regular-weight numbers
 - **Phones and tablets**: all four views fit the screen without sideways scrolling, and tapping an hour shows the details that desktop shows on hover
 - **Phone height**: the week grid sizes its rows to the screen, so most phones show all 24 hours without scrolling; the date is now part of the controls and opens the date picker
